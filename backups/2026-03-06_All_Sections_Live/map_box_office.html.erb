@@ -1,0 +1,36 @@
+<div class="container mt-5">
+  <div class="card shadow">
+    <div class="card-header bg-warning text-dark">
+      <h3 class="mb-0">Box Office Column Mapping</h3>
+    </div>
+    <div class="card-body">
+      <p>We found some headers we didn't recognize. Please map them to the correct fields.</p>
+      <%= form_with url: process_mapping_event_path(@event), method: :post do |f| %>
+        <table class="table border">
+          <thead class="bg-light">
+            <tr><th>File Header</th><th>Map to Portal Field</th></tr>
+          </thead>
+          <tbody>
+            <% @header.each_with_index do |h, index| %>
+              <tr>
+                <td><strong>"<%= h %>"</strong></td>
+                <td>
+                  <%= select_tag "mapping[#{index}]", options_for_select([
+                    ['Ignore', 'ignore'],
+                    ['Email', 'email'],
+                    ['Category (Row)', 'category'],
+                    ['Section', 'section'],
+                    ['Quantity', 'quantity'],
+                    ['Revenue/Amount', 'revenue'],
+                    ['Purchase Date', 'purchase_date']
+                  ]), class: "form-control" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+        <%= f.submit "Complete Import", class: "btn btn-primary btn-lg btn-block" %>
+      <% end %>
+    </div>
+  </div>
+</div>

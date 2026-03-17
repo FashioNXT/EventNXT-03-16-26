@@ -1,0 +1,33 @@
+<div class="container mt-5">
+  <% if notice %>
+    <div class="alert alert-success shadow-sm mx-auto" style="max-width: 600px;"><%= notice %></div>
+  <% end %>
+
+  <div class="card shadow border-0 mx-auto" style="max-width: 600px;">
+    <div class="card-header bg-primary text-white text-center py-4">
+      <h3>RSVP for <%= @event.title %></h3>
+    </div>
+    <div class="card-body p-5 text-center">
+      <p class="lead">Hi <strong><%= @guest.first_name %></strong>,</p>
+
+      <form action="<%= attending_rsvp_path(params[:id]) %>" method="post">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        
+        <div class="mb-4 mt-4">
+          <label class="form-label">How many seats are you claiming?</label>
+          <select name="commited_seats" class="form-select form-select-lg mx-auto" style="width: 150px;">
+            <% (1..(@guest.alloted_seats || 1)).each do |n| %>
+              <option value="<%= n %>" <%= 'selected' if n == @guest.commited_seats %>><%= n %></option>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="d-grid gap-3 mt-4">
+          <button type="submit" class="btn btn-success btn-lg">Confirm My Attendance</button>
+          <%= link_to "I Cannot Attend", not_attending_rsvp_path(params[:id]), 
+              data: { turbo_method: :post }, class: "text-danger small text-decoration-none" %>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

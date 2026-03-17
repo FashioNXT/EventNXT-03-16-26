@@ -1,144 +1,20 @@
-<!--===================-->
-<!--event.last_modified is deleted since rails provide such information by default-->
-
-<div class="event-form-fox">
-<%= form_with(model: @event,local: true, multipart: true) do |form| %>
-  <% if event.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(event.errors.count, "error") %> prohibited this event from being saved:</h2>
-
-      <ul>
-        <% event.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <div class="event-form-group">
-    <%= form.label :title, class: "event-form-label" %>
-    <%= form.text_field :title, class: "event-form-input" %>
-  </div>
-
-  <div class="event-form-group">
-    <%= form.label :address, class: "event-form-label" %>
-    <%= form.text_field :address, class: "event-form-input" %>
-  </div>
-
-  <div class="event-form-group">
-    <%= form.label :description, class: "event-form-label" %>
-    <%= form.text_field :description, class: "event-form-input" %>
-  </div>
-
-  <div class="event-form-group">
-    <%= form.label :datetime, class: "event-form-label" %>
-    <%= form.datetime_field :datetime, class: "event-form-input" %>
-  </div>
+<%= form_with(model: event, local: true) do |f| %>
+  <div class="field"> <%= f.label :title, "Event Name" %><br><%= f.text_field :title, class: "form-control" %> </div>
+  <div class="field"> <%= f.label :address %><br><%= f.text_field :address, class: "form-control" %> </div>
+  <div class="field"> <%= f.label :description %><br><%= f.text_area :description, class: "form-control" %> </div>
+  <div class="field"> <%= f.label :datetime, "Date and Time" %><br><%= f.datetime_select :datetime, {}, class: "form-control" %> </div>
   
-  
-  <!--===================-->
-  <!--to add upload field-->
-  <div class="form-group" style="margin-bottom: 20px;">
-    <%= form.label :event_avatar, style: "display: block" %>
-    <%= form.file_field :event_avatar, class: 'form-control-file',id:'event_avatar', accept: 'image/jpeg,image/png', style: 'width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px;' %>
-    <img id="avatar_preview" src="#" alt="Image Preview" style="display:none; margin-top: 10px; max-width: 100%; height: auto;"/>
-  </div>
-  
-  <div class="form-group">
-    <%= form.label :ticket_source, "Select Ticket Source" %>
-    <%= form.select :ticket_source, options_for_select(
-        [
-          ["Eventbrite", Constants::TicketSales::Source::EVENTBRITE], 
-          ["Spreadsheet", Constants::TicketSales::Source::SPREADSHEET]
-        ], 
-        @event.ticket_source
-      ) 
-    %>
+  <div class="field"> 
+    <%= f.label :event_box_office, "Box Office URL" %><br>
+    <%= f.text_field :event_box_office, class: "form-control", placeholder: "https://..." %> 
   </div>
 
-  <!-- File upload field for spreadsheet (conditionally shown) -->
-  <% if @event.ticket_source == "spreadsheet" %>
-    <div class="form-group">
-      <%= form.label :event_box_office %>
-      <%= form.file_field :event_box_office %>
-    </div>
-  <% end %>
-  
-
-  <!--===================-->
-  
-  
-  <div class="actions">
-    <%= form.submit 'Create / Edit', class: 'btn btn-primary event-form-submit' %>
+  <div class="field"> 
+    <%= f.label :event_site_url, "Event Site ID" %><br>
+    <%= f.text_field :event_site_url, class: "form-control" %> 
   </div>
+
+  <div class="field"> <%= f.label :event_avatar, "Event Image URL" %><br><%= f.text_field :event_avatar, class: "form-control" %> </div>
+  
+  <div class="actions mt-3"> <%= f.submit "Save Event", class: "btn btn-primary" %> </div>
 <% end %>
-</div>
-
-<!--script to handle restrictions on file size and image dimensions-->
-<script>
-  document.getElementById('event_avatar').addEventListener('change', function(event) {
-    const file = event.target.files[0];
-    if (file) {
-      const fileSizeMB = file.size / 1024 / 1024;
-      if (fileSizeMB > 20) {
-        alert('File size exceeds 20 MB');
-        event.target.value = ''; // Clear the input
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.src = e.target.result;
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          const maxWidth = 800; // Set the maximum width
-          const maxHeight = 800; // Set the maximum height
-          let width = img.width;
-          let height = img.height;
-
-          // Calculate the new dimensions
-          if (width > height) {
-            if (width > maxWidth) {
-              height *= maxWidth / width;
-              width = maxWidth;
-            }
-          } else {
-            if (height > maxHeight) {
-              width *= maxHeight / height;
-              height = maxHeight;
-            }
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          ctx.drawImage(img, 0, 0, width, height);
-
-          // Convert the canvas to a Blob
-          canvas.toBlob(function(blob) {
-            const compressedFile = new File([blob], file.name, {
-              type: 'image/jpeg',
-              lastModified: Date.now()
-            });
-
-            // Display the compressed image
-            const previewReader = new FileReader();
-            previewReader.onload = function(e) {
-              const imgPreview = document.getElementById('avatar_preview');
-              imgPreview.src = e.target.result;
-              imgPreview.style.display = 'block';
-            };
-            previewReader.readAsDataURL(compressedFile);
-
-            // Replace the original file with the compressed file
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(compressedFile);
-            event.target.files = dataTransfer.files;
-          }, 'image/jpeg', 0.7); // Adjust the quality as needed (0.7 is 70% quality)
-        };
-      };
-      reader.readAsDataURL(file);
-    }
-  });
-</script>

@@ -1,35 +1,26 @@
-<!-- app/views/guests/book_seats.html.erb -->
+<div class="container mt-5" style="max-width: 600px; margin: auto; font-family: sans-serif;">
+  <div style="border: 1px solid #ddd; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+    <h2 style="color: #333;">RSVP for <%= @guest.event.title %></h2>
+    <p>Hi <%= @guest.first_name %>,</p>
+    
+    <% if @guest.commited_seats.to_i > 0 %>
+      <div style="background: #e7f3fe; color: #31708f; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+        <strong>Current RSVP:</strong> You have already committed to <%= @guest.commited_seats %> seats.
+      </div>
+    <% end %>
 
-<h1>Book Seats</h1>
+    <p>You have <strong><%= @guest.alloted_seats %></strong> seats allotted in <strong><%= @guest.section %></strong>.</p>
 
-<% if @guest %>
-  <h2>Guest Details</h2>
-  <p>Name: <%= @guest.first_name %> <%= @guest.last_name %></p>
-  <p>Email: <%= @guest.email %></p>
-  <p>Allocated Seats: <%= @guest.alloted_seats %></p>
-  <p>Committed Seats: <%= @guest.commited_seats %></p>
+    <%= form_with url: update_commited_seats_path, method: :get, local: true do |f| %>
+      <%= f.hidden_field :rsvp_link, value: @guest.rsvp_link %>
+      
+      <div style="margin: 20px 0;">
+        <%= f.label :commited_seats, "How many seats are you committing to?", style: "display: block; margin-bottom: 10px;" %>
+        <%# FIXED: Added { selected: @guest.commited_seats } to the options hash %>
+        <%= f.select :commited_seats, (0..@guest.alloted_seats).to_a, { selected: @guest.commited_seats }, { style: "width: 100%; padding: 10px;" } %>
+      </div>
 
-
-  <%= form_for @guest, url: update_commited_seats_path(@guest.rsvp_link), method: :patch do |f| %>
-
-    <div class="field">
-      <%= f.label :commited_seats %>
-      <%= f.number_field :commited_seats %>
-    </div>
-    <div class="actions">
-      <%= f.submit 'Update Commited Seats' %>
-    </div>
-  <% end %>
-
-  <% flash.each do |key, value| %>
-    <div class="flash-<%= key %>">
-      <%= value %>
-    </div>
-  <% end %>
-
-  
-
-<% else %>
-  <p>Invalid RSVP link</p>
-<% end %>
-
+      <%= f.submit "Confirm RSVP", style: "background: #28a745; color: white; border: none; padding: 10px 20px; width: 100%; cursor: pointer; border-radius: 4px;" %>
+    <% end %>
+  </div>
+</div>

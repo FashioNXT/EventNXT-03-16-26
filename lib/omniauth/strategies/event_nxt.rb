@@ -1,19 +1,18 @@
 # frozen_string_literal: true
 
 require 'omniauth-oauth2'
-require Rails.root.join('lib', 'constants')
 
 module OmniAuth
   module Strategies
     # Custom OAuth Strategy for EventNXT
     class EventNxt < OmniAuth::Strategies::OAuth2
-      Rails.logger.info 'Loading OmniAuth::Strategies::EventNxt'
-      option :name, Constants::EventNXT::NAME
+      # We use direct strings here to prevent boot-time errors before constants load
+      option :name, "eventnxt"
 
       option :client_options, {
-        site: Constants::EventNXT::URL,
-        authorize_url: "#{Constants::EventNXT::URL}/oauth/authorize",
-        token_url: "#{Constants::EventNXT::URL}/oauth/token",
+        site: "https://eventnxt.com",
+        authorize_url: "https://eventnxt.com/oauth/authorize",
+        token_url: "https://eventnxt.com/oauth/token",
         scope: 'public'
       }
 
@@ -30,6 +29,8 @@ module OmniAuth
 
       def raw_info
         @raw_info ||= access_token.get('/api/user').parsed
+      rescue StandardError
+        {}
       end
     end
   end

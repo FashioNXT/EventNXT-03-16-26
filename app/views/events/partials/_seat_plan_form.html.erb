@@ -1,0 +1,48 @@
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Seat Plan (Capacity)</h5>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 30%;">Category</th>
+          <th style="width: 25%;">Section</th>
+          <th style="width: 20%;">Capacity</th>
+          <th class="text-end" style="width: 25%;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @event.seats.each do |seat| %>
+          <% next if seat.new_record? %>
+          <tr>
+            <%= form_with(model: [@event, seat], local: true, method: :patch) do |f| %>
+              <td><%= f.text_field :category, class: "form-control form-control-sm", required: true %></td>
+              <td><%= f.text_field :section, class: "form-control form-control-sm" %></td>
+              <td><%= f.number_field :total_count, class: "form-control form-control-sm", required: true %></td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <%= f.submit "Save", class: "btn btn-sm btn-success" %>
+                  <%= link_to "Delete", event_seat_path(@event, seat), 
+                              data: { "turbo-method": :delete, "turbo-confirm": "Are you sure?" }, 
+                              class: "btn btn-sm btn-outline-danger" %>
+                </div>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+
+        <tr class="table-primary">
+          <%= form_with(model: [@event, @event.seats.build], local: true) do |f| %>
+            <td><%= f.text_field :category, placeholder: "New Category (e.g. VIP)", class: "form-control form-control-sm", required: true %></td>
+            <td><%= f.text_field :section, placeholder: "Section (e.g. Floor)", class: "form-control form-control-sm" %></td>
+            <td><%= f.number_field :total_count, placeholder: "Count", class: "form-control form-control-sm", required: true %></td>
+            <td class="text-end">
+              <%= f.submit "Add Entry", class: "btn btn-sm btn-primary w-100" %>
+            </td>
+          <% end %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

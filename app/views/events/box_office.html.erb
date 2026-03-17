@@ -1,0 +1,23 @@
+<div class="container mt-4">
+  <h1>Box Office Ledger: <%= @event.title %></h1>
+  <table class="table table-striped mt-4">
+    <thead>
+      <tr>
+        <th>Friend Name</th>
+        <th>Referrer</th>
+        <th>Status</th>
+        <th>Code Used</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @event.referrals.each do |ref| %>
+        <tr>
+          <td><%= ref.referred_friend_name %></td>
+          <td><%= ref.referrer_name %></td>
+          <td><span class="badge bg-info"><%= ref.status %></span></td>
+          <td><code><%= ref.ref_code %></code></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

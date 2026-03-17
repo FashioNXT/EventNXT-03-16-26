@@ -1,0 +1,9 @@
+<%= form_with(model: event, local: true) do |f| %>
+  <div class="field"> <%= f.label :title, "Name" %><br><%= f.text_field :title %> </div>
+  <div class="field"> <%= f.label :address %><br><%= f.text_field :address %> </div>
+  <div class="field"> <%= f.label :description %><br><%= f.text_area :description %> </div>
+  <div class="field"> <%= f.label :datetime, "Date and Time" %><br><%= f.datetime_select :datetime %> </div>
+  <div class="field"> <%= f.label :event_site_url, "Event Site ID" %><br><%= f.text_field :event_site_url %> </div>
+  <div class="field"> <%= f.label :event_avatar, "Event Image" %><br><%= f.file_field :event_avatar %> </div>
+  <div class="actions"> <%= f.submit "Create Event", class: "btn btn-primary" %> </div>
+<% end %>

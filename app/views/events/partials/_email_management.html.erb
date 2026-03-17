@@ -1,0 +1,29 @@
+<div class="card mb-4 shadow-sm border-secondary">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Manage Email Portals</h5>
+    <%= link_to "Manage All Templates", event_email_templates_path(@event), class: "btn btn-sm btn-outline-light" %>
+  </div>
+  <div class="card-body bg-light">
+    <div class="row g-3">
+      <%# List of your 7 existing templates %>
+      <% ["Invitation", "Referred Person Invitation", "Referral Rewards", "RSVP Confirmation", "Event Reminder", "Thank You Note", "Follow-up"].each do |template_name| %>
+        <div class="col-md-3">
+          <div class="p-2 border rounded bg-white h-100 d-flex flex-column justify-content-between">
+            <div>
+              <h6 class="mb-1" style="font-size: 0.9rem;"><%= template_name %></h6>
+              <% template = (@email_templates || []).find { |t| t.name == template_name } %>
+              <p class="small text-muted mb-2" style="font-size: 0.75rem;">
+                <%= template ? "Ready to use" : "Missing Template" %>
+              </p>
+            </div>
+            <% if template %>
+              <%= link_to "Edit Template", edit_event_email_template_path(@event, template), class: "btn btn-sm btn-outline-primary w-100" %>
+            <% else %>
+              <%= link_to "Create", new_event_email_template_path(@event, name: template_name), class: "btn btn-sm btn-outline-danger w-100" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

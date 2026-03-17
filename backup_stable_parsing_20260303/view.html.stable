@@ -1,0 +1,39 @@
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Box Office Sales</h6>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered" width="100%" cellspacing="0">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Category</th>
+            <th>Section</th>
+            <th>Quantity</th>
+            <th>Amount</th>
+            <th>Purchase Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if ticket_sales.any? %>
+            <% ticket_sales.each do |sale| %>
+              <tr>
+                <td><%= sale[:email] %></td>
+                <td><%= sale[:category] %></td>
+                <td><%= sale[:section] %></td>
+                <td><%= sale[:tickets] %></td>
+                <td><%= number_to_currency(sale[:cost]) %></td>
+                <td><%= sale[:purchase_date] %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="6" class="text-center">No spreadsheet data found or headers mismatch.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

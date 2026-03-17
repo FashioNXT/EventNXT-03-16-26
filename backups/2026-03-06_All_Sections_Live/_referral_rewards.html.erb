@@ -1,0 +1,28 @@
+<div class="mt-5">
+  <h4>Referral Rewards</h4>
+  <table class="table table-bordered table-sm">
+    <thead class="thead-light">
+      <tr>
+        <th>Email</th>
+        <th>Name</th>
+        <th>Input Reward</th>
+        <th>Rewards</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @referral_guests.each do |guest| %>
+        <tr>
+          <td><%= guest.email %></td>
+          <td><%= "#{guest.first_name} #{guest.last_name}" %></td>
+          <td>
+             <div class="input-group">
+                <input type="number" class="form-control form-control-sm">
+                <select class="custom-select custom-select-sm"><option>#</option><option>%</option></select>
+             </div>
+          </td>
+          <td>$0.00</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,52 @@
+  <div class="mt-4">
+    <h6>Seating Capacity</h6>
+    <table class="table border">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Seating Capacity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @event.seating_areas.each do |area| %>
+          <tr>
+            <td><%= area.name %></td>
+            <td><%= area.capacity %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4">
+    <h6>Seating Summary</h6>
+    <table class="table border">
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th>Capacity</th>
+          <th>Committed</th>
+          <th>Remaining</th>
+          <th>Sold</th>
+          <th>Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%# Summary logic remains here %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row bg-dark text-white p-2 align-items-center mb-3 mt-5">
+    <div class="col-md-6">
+      <h5 class="mb-0">Section 7: Actions: Select Template for Guest List</h5>
+    </div>
+    <div class="col-md-6 text-right">
+      <div class="input-group">
+        <%= select_tag :selected_template, options_for_select(@action_options), { include_blank: "Select Template", class: "custom-select", id: "selected_template" } %>
+        <div class="input-group-append">
+          <a href="/email_templates" class="btn btn-primary">Manage Library</a>
+        </div>
+      </div>
+    </div>
+  </div>

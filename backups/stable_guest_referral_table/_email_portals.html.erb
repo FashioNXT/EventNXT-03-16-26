@@ -1,0 +1,28 @@
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Manage Email Portals</h6>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <% [
+        "Invitation", "Referred Person Invitation", "Referral Rewards", 
+        "RSVP Confirmation", "Event Reminder", "Thank You Note", "Follow-up"
+      ].each do |name| %>
+        <%# We find the exact record by name as it exists in your EmailTemplates table %>
+        <% template = EmailTemplate.find_by(name: name) %>
+        <div class="col-md-3 mb-3">
+          <div class="card h-100 border-left-<%= template ? 'success' : 'danger' %> shadow-sm">
+            <div class="card-body">
+              <div class="small font-weight-bold text-uppercase mb-1"><%= name %></div>
+              <% if template %>
+                <%= link_to 'Edit Template', edit_email_template_path(template), class: 'btn btn-outline-primary btn-sm btn-block' %>
+              <% else %>
+                <%= link_to 'Create Missing', new_email_template_path(name: name), class: 'btn btn-outline-danger btn-sm btn-block' %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

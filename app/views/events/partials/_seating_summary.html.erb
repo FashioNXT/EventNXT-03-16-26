@@ -1,0 +1,53 @@
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Seating Summary</h5>
+    <span class="badge bg-info">Live Sync</span>
+  </div>
+  <div class="card-body">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Category</th>
+          <th>Section</th>
+          <th class="text-center">Capacity</th>
+          <th class="text-center">Box Office</th>
+          <th class="text-center">Allotted</th>
+          <th class="text-center text-success">Committed</th>
+          <th class="text-center bg-light">Confirmed Avail.</th>
+          <th class="text-center bg-light">Estimated Avail.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @seating_summary.present? %>
+          <% @seating_summary.each do |s| %>
+            <% 
+               # Double-check values to prevent NilClass errors
+               conf_avail = s[:confirmed_available].to_i 
+               est_avail = s[:estimated_available].to_i
+            %>
+            <tr>
+              <td><strong><%= s[:category] %></strong></td>
+              <td><%= s[:section] %></td>
+              <td class="text-center"><%= s[:capacity] %></td>
+              <td class="text-center text-danger"><%= s[:sold] %></td>
+              <td class="text-center text-primary"><%= s[:allotted] %></td>
+              <td class="text-center text-success fw-bold"><%= s[:committed] %></td>
+              
+              <td class="text-center fw-bold <%= conf_avail < 0 ? 'text-danger' : 'text-success' %>">
+                <%= conf_avail %>
+              </td>
+              
+              <td class="text-center <%= est_avail < 0 ? 'text-warning' : 'text-muted' %>">
+                <%= est_avail %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="8" class="text-center text-muted">No seating data found.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

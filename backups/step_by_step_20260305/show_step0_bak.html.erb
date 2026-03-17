@@ -1,0 +1,54 @@
+<div class="container-fluid mt-4">
+  <h1 class="display-5 mb-4"><%= @event.title %> | Portal</h1>
+
+  <%# Existing Seating Sections Kept Intact %>
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between">
+      <h5>Seating Capacity</h5>
+      <%= link_to "Add New Seating", new_event_seat_path(@event), class: "btn btn-sm btn-primary" %>
+    </div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Category</th><th>Total Capacity</th></tr></thead>
+        <tbody>
+          <% @event.seats.each do |seat| %>
+            <tr><td><%= seat.category %></td><td><%= seat.total_count %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <%# STEP 1: Expanded Guest List Columns %>
+  <div class="card mb-4">
+    <div class="card-header"><h5>Invited Guest List</h5></div>
+    <div class="card-body">
+      <table class="table table-bordered table-hover">
+        <thead class="thead-light">
+          <tr>
+            <th>Name</th>
+            <th>Affiliation</th>
+            <th>Email</th>
+            <th>Allotted</th>
+            <th>Committed</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @event.guests.each do |guest| %>
+            <tr>
+              <td><%= guest.first_name %> <%= guest.last_name %></td>
+              <td><%= guest.affiliation %></td>
+              <td><%= guest.email %></td>
+              <td><%= guest.alloted_seats %></td>
+              <td><%= guest.commited_seats %></td>
+              <td><span class="badge badge-info"><%= guest.status || 'Pending' %></span></td>
+              <td><button class="btn btn-sm btn-primary">GO</button></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

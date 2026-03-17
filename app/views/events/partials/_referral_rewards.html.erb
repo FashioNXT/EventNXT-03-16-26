@@ -1,0 +1,59 @@
+<div class="card mb-4 shadow-sm border-info">
+  <div class="card-header bg-info text-white">
+    <h5 class="mb-0">Referral Rewards Ledger</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 text-center">
+      <thead class="table-light">
+        <tr>
+          <th>Referrer</th><th>Friend</th><th>Status</th><th>Tickets</th><th>Amount</th><th>Reward Items</th><th>Rewards</th><th style="min-width: 250px;">Communications</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @event.referrals.each do |referral| %>
+          <tr>
+            <td><%= referral.referrer_name %><br><small><%= referral.referrer_email %></small></td>
+            <td><%= referral.referred_friend_name %><br><small><%= referral.email %></small></td>
+            <td><span class="badge rounded-pill bg-<%= referral.status == 'Converted' ? 'success' : 'warning' %>"><%= referral.status %></span></td>
+            <td><%= referral.tickets %></td>
+            <td>$<%= referral.amount %></td>
+            <td>
+              <%# Ensuring the form points to the specific referral update path %>
+              <%= form_with(model: [@event, referral], local: true, class: "d-flex align-items-center gap-1 justify-content-center") do |f| %>
+                <%= f.select :reward_type, [['%', 'percentage'], ['#', 'fixed']], {}, class: "form-select form-select-sm", style: "width: 60px;" %>
+                <%= f.number_field :reward_value, class: "form-control form-control-sm", style: "width: 70px;" %>
+                <%= f.submit "Update", class: "btn btn-sm btn-outline-info" %>
+              <% end %>
+            </td>
+            <td class="fw-bold text-primary">
+              <% if referral.reward_type == 'percentage' %>
+                $<%= number_with_precision((referral.amount.to_f * (referral.reward_value.to_f / 100)), precision: 2) %>
+              <% else %>
+                $<%= number_with_precision(referral.reward_value.to_f, precision: 2) %>
+              <% end %>
+            </td>
+            <td>
+              <%= form_tag send_email_event_path(@event), method: :get, target: "_blank", class: "row g-1 justify-content-center" do %>
+                <%= hidden_field_tag :guest_id, referral.guest_id %>
+                <div class="col-8">
+                  <%= select_tag :template_id, 
+                      options_from_collection_for_select(
+                        EmailTemplate.where(name: ["Referral Invitation", "Referred Person Invitation", "Referral Rewards"]), 
+                        :id, :name
+                      ), 
+                      prompt: "Select Template", required: true, class: "form-select form-select-sm" %>
+                </div>
+                <div class="col-4"><%= submit_tag "GO", class: "btn btn-sm btn-dark w-100" %></div>
+              <% end %>
+            </td>
+            <td>
+              <%= button_to "Delete", event_referral_path(@event, referral), method: :delete, 
+                  form: { data: { turbo_confirm: "Delete this referral?" } }, 
+                  class: "btn btn-sm btn-outline-danger" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

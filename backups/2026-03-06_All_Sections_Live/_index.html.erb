@@ -1,0 +1,56 @@
+<%# app/views/ticket_sales/_index.html.erb %>
+
+<div class="card mb-4 border-primary shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Box Office: Smart Import (CSV/Excel)</h5>
+  </div>
+  <div class="card-body">
+    <%= form_with url: import_box_office_event_path(@event), method: :post, multipart: true, local: true, class: "form-inline" do |f| %>
+      <div class="form-group mr-3">
+        <%= f.file_field :file, class: "form-control-file", required: true %>
+      </div>
+      <%= f.submit "Load & Parse File", class: "btn btn-success" %>
+    <% end %>
+    <small class="text-muted mt-2 d-block">Protocol: Standard Post (Local). Row 2 detection active.</small>
+  </div>
+</div>
+
+<table class="table table-hover mt-3 border">
+  <thead class="thead-dark">
+    <tr>
+      <th>Email</th>
+      <th>Category</th>
+      <th>Qty</th>
+      <th>Revenue</th>
+      <th>Date</th>
+      <th style="width: 200px;">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% if @ticket_sales&.any? %>
+      <% @ticket_sales.each do |sale| %>
+        <tr>
+          <td><small><%= sale.email %></small></td>
+          <td><%= sale.category %></td>
+          <td><%= sale.quantity %></td>
+          <td><%= number_to_currency(sale.revenue) %></td>
+          <td><%= sale.purchase_date&.strftime("%b %d, %Y") %></td>
+          <td>
+            <%# We use button_to to ensure a POST request is sent, fixing the Routing Error %>
+            <%= button_to "Referral Reward", 
+                add_to_referrals_event_guest_path(@event, id: 0), 
+                params: { 
+                  email: sale.email, 
+                  first_name: "Buyer", 
+                  last_name: sale.email.split('@').first 
+                }, 
+                method: :post, 
+                class: "btn btn-sm btn-outline-success" %>
+          </td>
+        </tr>
+      <% end %>
+    <% else %>
+      <tr><td colspan="6" class="text-center py-4">No Box Office data found. Ready for upload.</td></tr>
+    <% end %>
+  </tbody>
+</table>

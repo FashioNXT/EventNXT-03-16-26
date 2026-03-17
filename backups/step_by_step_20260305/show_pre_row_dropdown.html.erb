@@ -1,0 +1,63 @@
+<div class="container-fluid mt-4">
+  <h1 class="display-5 mb-4"><%= @event.title %> | Portal</h1>
+
+  <div class="mb-4 border-bottom pb-3">
+    <%= render partial: 'event', locals: { event: @event } %>
+  </div>
+
+  <div class="mb-4">
+    <div class="d-flex justify-content-between mb-2">
+      <h4>Seating Capacity</h4>
+      <%= link_to "Add New Seating", new_event_seat_path(@event), class: "btn btn-sm btn-primary" %>
+    </div>
+    <div id="seats_table">
+      <% @seats.each do |seat| %>
+        <%= render seat %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="mb-4 bg-light p-3 border rounded">
+    <h4>Seating Summary</h4>
+<div class="container-fluid mt-4">
+  <div class="row bg-dark text-white p-2 align-items-center mb-3">
+    <div class="col-md-6">
+      <h5 class="mb-0">Section 7: Actions: Select Template for Guest List</h5>
+    </div>
+    <div class="col-md-6">
+      <div class="input-group">
+        <%= select_tag :selected_template, options_for_select(@action_options), { include_blank: "Select Template", class: "custom-select" } %>
+        <div class="input-group-append">
+          <a href="/email_templates" class="btn btn-primary">Manage Library</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <table class="table border table-hover">
+    <thead class="bg-light">
+      <tr>
+        <th>Name</th>
+        <th>Affiliation</th>
+        <th>Email</th>
+        <th>Allotted</th>
+        <th>Committed</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @guests.each do |guest| %>
+        <tr>
+          <td><%= guest.first_name %> <%= guest.last_name %></td>
+          <td><%= guest.affiliation %></td>
+          <td><%= guest.email %></td>
+          <td><%= guest.alloted_seats %></td>
+          <td><%= guest.commited_seats %></td>
+          <td><span class="badge badge-secondary"><%= guest.status || 'Pending' %></span></td>
+          <td><%= form_with url: send_embedded_email_event_path(@event), method: :post, local: true do |f| %><%= hidden_field_tag :guest_id, guest.id %><input type="hidden" name="selected_template" class="selected-template-hidden"> <button type="submit" class="btn btn-sm btn-primary" onclick="this.form.querySelector(".selected-template-hidden").value = document.getElementById("selected_template").value;">GO</button><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

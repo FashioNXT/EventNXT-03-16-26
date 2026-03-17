@@ -1,0 +1,63 @@
+<div class="container mt-4">
+  <h1>New Event</h1>
+
+  <%= form_with(model: @event, local: true) do |form| %>
+    <div class="form-group">
+      <%= form.label :title, "Title" %>
+      <%= form.text_field :title, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :address, "Address" %>
+      <%= form.text_field :address, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :description, "Description" %>
+      <%= form.text_area :description, class: "form-control", rows: 3 %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :datetime, "Datetime" %>
+      <%= form.datetime_local_field :datetime, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :event_site_url, "Event Website URL" %>
+      <%= form.text_field :event_site_url, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :ticket_url, "Ticket URL" %>
+      <%= form.text_field :ticket_url, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :ticket_source, "Ticket source" %>
+      <%= form.text_field :ticket_source, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :event_box_office, "Event box office" %>
+      <%= form.text_field :event_box_office, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :external_event_id, "External event" %>
+      <%= form.text_field :external_event_id, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :event_avatar, "Event avatar" %>
+      <%= form.text_field :event_avatar, class: "form-control" %>
+    </div>
+
+    <div class="mt-4">
+      <%= form.submit "Create Event", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+
+  <div class="mt-3">
+    <%= link_to 'Back to events', events_path %>
+  </div>
+</div>

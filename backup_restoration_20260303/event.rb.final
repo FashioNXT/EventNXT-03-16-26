@@ -1,0 +1,48 @@
+class Event < ApplicationRecord
+  belongs_to :user, optional: true
+  has_many :guests, dependent: :destroy
+  has_many :referrals, dependent: :destroy
+  has_many :seats, dependent: :destroy
+  mount_uploader :event_avatar, AvatarUploader
+
+  def calculate_seating_summary(ticket_sales = [])
+    summary = {}
+    return summary if self.guests.blank?
+    self.guests.group_by { |g| [g.category, g.section] }.each do |(cat, sec), group|
+      summary[[cat, sec]] = {
+        allotted: group.sum { |g| g.alloted_seats.to_i },
+        committed: group.sum { |g| g.commited_seats.to_i }
+      }
+    end
+    summary
+  end
+
+  def update_referral_data(ticket_sales)
+    referral_data = self.referrals
+    referral_data.each do |referral|
+      matching_sales = ticket_sales.select do |sale| 
+        sale[:email].to_s.strip.downcase == referral.referred.to_s.strip.downcase
+      end
+      if matching_sales.any?
+        total_tickets = matching_sales.sum { |s| s[:tickets].to_i }
+        total_cost = matching_sales.sum { |s| s[:total_price].to_f }
+        reward_val = 0.0
+        if referral.reward_method == "reward/ticket"
+          reward_val = referral.reward_input.to_f * total_tickets
+        elsif referral.reward_method == "reward percentage %"
+          reward_val = (total_cost * referral.reward_input.to_f) / 100
+        end
+        referral.update(status: 'true', tickets: total_tickets, amount: total_cost, reward_value: reward_val)
+      end
+    end
+  end
+
+  def process_ticket_tomato_csv(file_path)
+    require 'csv'
+    normalized_data = []
+    CSV.foreach(file_path, headers: true, skip_lines: /^[^{,}]*$/).each_with_index do |row, index|
+      normalized_data << { email: row["Email"], tickets: row["Number of Tickets"], total_price: row["Total Ticket Price"] }
+    end
+    update_referral_data(normalized_data)
+  end
+end

@@ -1,0 +1,47 @@
+class GuestMailer < ApplicationMailer
+  default from: 'notifications@eventnxt.com'
+
+  def custom_email
+    @guest = params[:guest]
+    @event = params[:event]
+    @template = params[:template]
+    @email = params[:email] || @guest.email
+    @referral = params[:referral]
+
+    # Use the exact Box Office URL from the Event settings
+    @referral_url = @event.event_box_office.presence || "URL NOT SET"
+    
+    # FIXED: Updated to the unique tracking URL to match the controller logic
+    @rsvp_url = "http://yourdomain.com/events/#{@event.id}/track_rsvp?guest_id=#{@guest.id}"
+
+    # Interpolate the tags
+    @body = @template.body
+      .gsub('{{guest_name}}', "#{@guest.first_name} #{@guest.last_name}")
+      .gsub('{{event_name}}', @event.title || "the event")
+      .gsub('{{referral_link}}', @referral_url)
+      .gsub('{{referral_url}}', @referral_url)
+      .gsub('{{reward_input}}', @guest.reward_input.to_s)
+      .gsub('{{rsvp_url}}', @rsvp_url)
+      .gsub('{{rsvp_link}}', @rsvp_url)
+      .gsub('{{referred_friend_name}}', @referral&.referred_friend_name || "Friend")
+      .gsub('{{referred_friend_email}}', @email)
+
+    mail(
+      to: @email,
+      subject: @template.subject.gsub('{{event_name}}', @event.title || ""),
+      template_name: 'invitation_email'
+    )
+  end
+
+  def referred_guest_invitation
+    @referrer = params[:referrer]
+    @friend_email = params[:email]
+    @event = params[:event]
+    
+    mail(
+      to: @friend_email,
+      subject: "You've been invited by #{@referrer.first_name} to #{@event.title}",
+      template_name: 'referral_invitation'
+    )
+  end
+end

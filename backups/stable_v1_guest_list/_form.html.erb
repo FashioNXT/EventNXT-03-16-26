@@ -1,0 +1,51 @@
+<%= form_with(model: [@event, @guest], local: true) do |f| %>
+  <div class="form-row">
+    <div class="form-group col-md-6">
+      <%= f.label :first_name %>
+      <%= f.text_field :first_name, class: "form-control" %>
+    </div>
+    <div class="form-group col-md-6">
+      <%= f.label :last_name %>
+      <%= f.text_field :last_name, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :email %>
+    <%= f.email_field :email, class: "form-control" %>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group col-md-3">
+      <%= f.label :section, "Section" %>
+      <%= f.select :section, Seat.where(event_id: @event.id).pluck(:section).uniq, { include_blank: "Select Section" }, { class: "form-control" } %>
+    </div>
+    <div class="form-group col-md-3">
+      <%= f.label :category, "Category" %>
+      <%= f.select :category, Seat.where(event_id: @event.id).pluck(:category).uniq, { include_blank: "Select Category" }, { class: "form-control" } %>
+    </div>
+    <div class="form-group col-md-3">
+      <%= f.label :alloted_seats, "Allotted" %>
+      <%= f.number_field :alloted_seats, class: "form-control" %>
+    </div>
+    <div class="form-group col-md-3">
+      <%= f.label :commited_seats, "Committed" %>
+      <%= f.number_field :commited_seats, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :perks, "Perks" %>
+    <%= f.text_field :perks, class: "form-control" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :comments, "Comments" %>
+    <%= f.text_area :comments, class: "form-control", rows: 2 %>
+  </div>
+
+  <div class="actions mt-3">
+    <%= f.submit "Save Guest Details", class: "btn btn-success btn-block" %>
+    <%= link_to 'Back', event_path(@event), class: "btn btn-outline-secondary btn-block" %>
+  </div>
+<% end %>

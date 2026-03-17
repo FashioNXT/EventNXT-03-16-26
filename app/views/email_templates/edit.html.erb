@@ -1,0 +1,23 @@
+<div class="container-fluid">
+  <div class="card shadow mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary text-center">Edit Template: <%= @email_template.name %></h6>
+    </div>
+    <div class="card-body">
+      <%= form_with(model: @email_template, local: true) do |f| %>
+        <div class="mb-3">
+          <%= f.label :subject, class: "form-label" %>
+          <%= f.text_field :subject, class: "form-control" %>
+        </div>
+        <div class="mb-3">
+          <%= f.label :body, "Email Body", class: "form-label" %>
+          <%= f.text_area :body, rows: 10, class: "form-control" %>
+        </div>
+        <div class="text-center">
+          <%= f.submit "Save Changes", class: "btn btn-primary" %>
+          <%= link_to 'Cancel', :back, class: "btn btn-secondary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

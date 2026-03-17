@@ -154,6 +154,8 @@ GEM
       warden (~> 1.2.3)
     diff-lcs (1.5.0)
     docile (1.4.0)
+    doorkeeper (5.8.2)
+      railties (>= 5)
     dry-configurable (1.2.0)
       dry-core (~> 1.0, < 2)
       zeitwerk (~> 2.6)
@@ -271,6 +273,8 @@ GEM
     nokogiri (1.14.3-aarch64-linux)
       racc (~> 1.4)
     nokogiri (1.14.3-arm64-darwin)
+      racc (~> 1.4)
+    nokogiri (1.14.3-x86_64-darwin)
       racc (~> 1.4)
     nokogiri (1.14.3-x86_64-linux)
       racc (~> 1.4)
@@ -484,6 +488,7 @@ PLATFORMS
   aarch64-linux
   arm64-darwin-22
   arm64-darwin-23
+  x86_64-darwin-22
   x86_64-linux
 
 DEPENDENCIES
@@ -494,6 +499,7 @@ DEPENDENCIES
   database_cleaner
   debug
   devise (~> 4.9, >= 4.9.2)
+  doorkeeper
   factory_bot_rails
   faker
   importmap-rails
@@ -518,6 +524,7 @@ DEPENDENCIES
   rubocop-shopify
   rubocop-thread_safety
   rubycritic
+  rubyzip (~> 2.3)
   selenium-webdriver
   semantic_logger
   shoulda-matchers

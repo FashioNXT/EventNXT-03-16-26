@@ -1,0 +1,35 @@
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Manage Email Portals</h6>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <% [
+        ["RSVP Invitation", "RSVP Invitation"], 
+        ["Save the Date", "Save the Date"],
+        ["Referral Invitation", "Referral Invitation"],
+        ["Information Email", "Information Email"],
+        ["Referral Rewards", "Referral Rewards"], 
+        ["Referred Person Invitation", "Referred Person Invitation"], 
+        ["RSVP Expiration", "RSVP Expiration"]
+      ].each do |display_label, db_name| %>
+        <%# Simple database lookup for the exact string %>
+        <% template = EmailTemplate.find_by(name: db_name) %>
+        <div class="col-md-3 mb-3">
+          <div class="card h-100 border-left-<%= template ? 'success' : 'danger' %> shadow-sm">
+            <div class="card-body">
+              <div class="small font-weight-bold text-uppercase mb-1"><%= display_label %></div>
+              <% if template %>
+                <div class="text-xs text-success mb-2">Ready</div>
+                <%= link_to 'Edit Template', edit_email_template_path(template), class: 'btn btn-outline-primary btn-sm btn-block' %>
+              <% else %>
+                <div class="text-xs text-danger mb-2">Missing</div>
+                <%= link_to 'Create', new_email_template_path(name: db_name), class: 'btn btn-outline-danger btn-sm btn-block' %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

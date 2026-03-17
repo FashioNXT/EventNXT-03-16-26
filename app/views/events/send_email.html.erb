@@ -1,0 +1,55 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center">
+    <h2>Email Preview: <span class="text-primary"><%= @template.name %></span></h2>
+    <%= link_to 'Back to Event', event_path(@event), class: 'btn btn-outline-secondary' %>
+  </div>
+  <hr>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light"><strong>DATABASE TEMPLATE (BRACKETS)</strong></div>
+        <div class="card-body">
+          <label class="text-muted small">SUBJECT</label>
+          <div class="p-2 border rounded mb-3 bg-white"><%= @template.subject %></div>
+          <label class="text-muted small">BODY</label>
+          <div class="p-3 border rounded bg-white" style="min-height: 250px; white-space: pre-wrap;"><%= @template.body %></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card border-primary shadow-sm mb-4">
+        <div class="card-header bg-primary text-white"><strong>ACTUAL RENDER (FINAL WORDS)</strong></div>
+        <div class="card-body">
+          <label class="text-muted small">FINAL SUBJECT</label>
+          <div class="p-2 border rounded mb-3 bg-white"><strong><%= @rendered_subject %></strong></div>
+          <label class="text-muted small">FINAL BODY</label>
+          <div class="p-3 border rounded bg-white" style="min-height: 250px; white-space: pre-wrap;"><%= @rendered_body %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-2 d-flex justify-content-end pb-5">
+    <%# Universal Button Logic: Detects if we are sending to a Referral or a Guest %>
+    <% 
+      target_params = { template_id: @template.id }
+      if @object.is_a?(Referral)
+        target_params[:referral_id] = @object.id
+        display_email = @object.email
+      else
+        target_params[:guest_id] = @object.id
+        display_email = @object.email
+      end
+    %>
+
+    <%= button_to "GO - Send Now", confirm_send_email_event_path(@event, target_params), 
+        method: :post, 
+        class: 'btn btn-success btn-lg px-5 shadow', 
+        data: { 
+          turbo: false,
+          confirm: "Are you sure you want to send this to #{display_email}?" 
+        } %>
+  </div>
+</div>

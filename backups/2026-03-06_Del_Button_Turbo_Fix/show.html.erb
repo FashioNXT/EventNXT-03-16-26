@@ -1,0 +1,105 @@
+<%# app/views/events/show.html.erb %>
+<div class="container-fluid mt-4">
+  <h1 class="display-5 mb-4"><%= @event.title %> | Portal</h1>
+
+  <div class="mb-4 border-bottom pb-3">
+    <%= render partial: 'event', locals: { event: @event } %>
+  </div>
+
+  <%# Seating Capacity Section %>
+  <div class="mb-4">
+    <div class="d-flex justify-content-between mb-2">
+      <h4>Seating Capacity</h4>
+      <%= link_to "Add New Seating", new_event_seat_path(@event), class: "btn btn-sm btn-primary" %>
+    </div>
+    <div id="seats_table">
+      <table class="table border text-center">
+        <thead class="bg-light">
+          <tr>
+            <th>Section</th>
+            <th>Category</th>
+            <th>Seating Capacity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @seats.each do |seat| %>
+            <tr>
+              <td><%= seat.section %></td>
+              <td><%= seat.category %></td>
+              <td><%= seat.total_count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <%# Seating Summary Section %>
+  <div class="mb-4 bg-light p-3 border rounded">
+    <h4>Seating Summary</h4>
+    <table class="table table-sm text-center">
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th>Category</th>
+          <th>Total Capacity</th>
+          <th>Committed</th>
+          <th>Remaining</th>
+          <th>Sold</th>
+          <th>Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @seating_summary.each do |s| %>
+          <tr>
+            <td><%= s[:section] %></td>
+            <td><%= s[:category] %></td>
+            <td><%= s[:total_count] || s[:total_seats] %></td>
+            <td><%= s[:count] || s[:seats_assigned] %></td>
+            <td><%= (s[:total_count] || s[:total_seats]).to_i - (s[:count] || s[:seats_assigned]).to_i %></td>
+            <td><%= s[:sold] || 0 %></td>
+            <td>$<%= s[:revenue] || 0 %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%# Actions Section %>
+  <div class="p-3 mb-4 bg-dark text-white rounded d-flex justify-content-between align-items-center">
+    <h6 class="mb-0">Actions: Select Template for Guest List</h6>
+    <div class="input-group w-50">
+      <%= select_tag :master_template, options_for_select(@action_options || []), { include_blank: "Select Template", class: "custom-select", id: "master-template" } %>
+      <div class="input-group-append">
+        <a href="/email_templates" class="btn btn-primary border-white">Manage Library</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Invited Guest List</h4>
+    <div>
+      <%= link_to "Add Guest", new_event_guest_path(@event), class: "btn btn-sm btn-success" %>
+    </div>
+  </div>
+
+  <%# Guest List Table %>
+  <table class="table border table-hover text-center">
+    <thead class="bg-light">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Section/Category</th>
+        <th>Perks/Comments</th>
+        <th>Allotted</th>
+        <th>Committed</th>
+        <th>Status</th>
+        <th style="width: 450px;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @guests.each do |guest| %>
+        <tr>
+          <td><%= guest.first_name %> <%= guest.last_name %></td>
+          <td><small><%= guest.email %></small></td>
+          <td><small><b>Sec

@@ -1,0 +1,100 @@
+<%# app/views/events/_referral_rewards.html.erb %>
+<div class="mt-5 p-3 border-top bg-white" id="referral-system-final">
+  <div class="alert alert-success text-center"><strong>Referral Tracking System Active</strong></div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Manage Referrals</h4>
+  </div>
+  
+  <table class="table table-bordered text-center">
+    <thead class="bg-dark text-white">
+      <tr>
+        <th>Referrer Name/Email</th>
+        <th>Referred Persons</th>
+        <th>Purchase Time</th>
+        <th>Tickets</th>
+        <th>Amount</th>
+        <th style="width: 150px;">Reward Config</th>
+        <th>Reward Earned</th>
+        <th style="width: 420px;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @referral_rewards.present? %>
+        <% @referral_rewards.each do |ref| %>
+          <%# Spanning rows based on friends list %>
+          <% row_count = [ref[:friends].size, 1].max %>
+          <tr>
+            <td rowspan="<%= row_count %>" class="align-middle bg-light">
+              <strong><%= ref[:first_name] %> <%= ref[:last_name] %></strong><br>
+              <small><%= ref[:email] %></small>
+            </td>
+
+            <% if ref[:friends].any? %>
+              <% ref[:friends].each_with_index do |friend, index| %>
+                <%= raw "</tr><tr>" if index > 0 %>
+                
+                <td><small><%= friend[:email] %></small></td>
+                <td><small><%= friend[:clicked_at] %></small></td>
+                <td><%= friend[:tickets] %></td>
+                <td><%= number_to_currency(friend[:amount]) %></td>
+                
+                <% if index == 0 %>
+                  <td rowspan="<%= row_count %>" class="align-middle">
+                    <%= form_with model: [@event, Guest.find(ref[:id])], local: true, class: "form-inline justify-content-center" do |f| %>
+                      <div class="input-group input-group-sm">
+                        <%= f.text_field :reward_input, class: "form-control text-center", style: "width: 45px;", value: ref[:reward_input] %>
+                        <%= f.select :reward_type, options_for_select([['%', 'percent'], ['#', 'fixed']], ref[:reward_type]), {}, class: "custom-select", style: "width: 45px;" %>
+                        <div class="input-group-append">
+                          <%= f.submit "ok", class: "btn btn-primary" %>
+                        </div>
+                      </div>
+                    <% end %>
+                  </td>
+                  <td rowspan="<%= row_count %>" class="align-middle">
+                    <strong class="text-success">
+                      <% if ref[:reward_type] == 'percent' %>
+                        <%= number_to_currency((ref[:total_amount].to_f * (ref[:reward_input].to_f / 100.0))) %>
+                      <% else %>
+                        <%= number_to_currency(ref[:reward_input].to_f * ref[:total_tickets].to_i) %>
+                      <% end %>
+                    </strong>
+                  </td>
+                  <td rowspan="<%= row_count %>" class="align-middle">
+                    <div class="d-flex align-items-center justify-content-center">
+                      <div class="input-group input-group-sm mr-2" style="width: 200px;">
+                        <select class="custom-select" id="select_ref_<%= ref[:id] %>">
+                          <option value="">Select Template...</option>
+                          <% EmailTemplate.where.not(name: 'Friend Referral Invitation').each do |t| %><option value="<%= t.id %>"><%= t.name %></option><% end %>
+                        </select>
+                        <div class="input-group-append">
+                          <button class="btn btn-primary" onclick="var tid = document.getElementById('select_ref_<%= ref[:id] %>').value; if(tid) { window.location.href='/email_templates/' + tid + '/edit?guest_id=<%= ref[:id] %>&event_id=<%= @event.id %>'; } else { alert('Please select a template'); }">GO</button>
+                        </div>
+                      </div>
+                      <div class="btn-group">
+                        <%= link_to "Edit", edit_event_guest_path(@event, ref[:id]), class: "btn btn-sm btn-outline-info" %>
+                        <%= link_to "Del", event_referral_path(@event, friend[:id]), data: { turbo_method: :delete, turbo_confirm: "Delete this referral?" }, class: "btn btn-sm btn-outline-danger" %>
+                      </div>
+                    </div>
+                  </td>
+                <% end %>
+              <% end %>
+            <% else %>
+              <%# Empty state aligning with the 8 columns %>
+              <td colspan="4" class="text-muted italic align-middle">No referred persons tracked yet</td>
+              <td class="align-middle">-</td>
+              <td class="align-middle">$0.00</td>
+              <td class="align-middle">
+                <div class="btn-group">
+                  <%= link_to "Edit", edit_event_guest_path(@event, ref[:id]), class: "btn btn-sm btn-outline-info" %>
+                  <%= link_to "Del", event_referral_path(@event, friend[:id]), data: { turbo_method: :delete, turbo_confirm: "Delete this referral?" }, class: "btn btn-sm btn-outline-danger" %>
+                </div>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr><td colspan="8" class="text-center py-3">No Referrers set in Guest List</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content='text/html; charset=UTF-8' http-equiv='content-type' />
+  </head>
+  <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+      
+      <%# This outputs the formatted body from the mailer %>
+      <%= simple_format(@body) %>
+
+      <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+      <p style="font-size: 11px; color: #999;">
+        Sent via EventNXT for <%= @event.title %>. 
+        &copy; <%= Time.current.year %>
+      </p>
+    </div>
+  </body>
+</html>

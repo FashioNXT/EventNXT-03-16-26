@@ -1,0 +1,10 @@
+<% if @template_name == "Referral Invitation" %>
+  <div class="form-group border p-3 bg-light">
+    <label class="text-primary font-weight-bold">Select Referrer (Who gets the credit?)</label>
+    <% guest_list = @event ? @event.guests.pluck(:email) : [] %>
+    <%= select_tag :referrer_email, 
+        options_for_select(guest_list), 
+        { include_blank: "Choose a Referrer...", class: "form-control" } %>
+    <small class="form-text text-muted">This box only appears for Referral Invitations.</small>
+  </div>
+<% end %>

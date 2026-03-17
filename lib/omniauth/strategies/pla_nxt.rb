@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'omniauth-oauth2'
 
 module OmniAuth
@@ -22,7 +24,10 @@ module OmniAuth
       end
 
       def raw_info
+        # Fetches user info from the PlaNXT API; rescues if the token is invalid
         @raw_info ||= access_token.get('/api/v1/me').parsed
+      rescue StandardError
+        {}
       end
     end
   end

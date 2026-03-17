@@ -1,0 +1,51 @@
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Preview & Personalize Invitation</h1>
+    <%= link_to 'Back to Portal', event_path(params[:event_id] || @event_id), class: 'btn btn-outline-secondary' %>
+  </div>
+
+  <% 
+    # Handshake Logic: Fetching real data for the preview
+    @guest = Guest.find(params[:guest_id]) rescue nil
+    @event = Event.find(params[:event_id]) rescue nil
+    
+    preview_body = @email_template.body
+    if @guest && @event
+      # Swap the variables for real names and links
+      preview_body = preview_body.gsub('{{guest_name}}', "#{@guest.first_name} #{@guest.last_name}")
+                                 .gsub('{{event_name}}', @event.title)
+                                 .gsub('{{rsvp_link}}', "http://fashionxt.com/rsvp/#{@guest.id}")
+    end
+  %>
+
+  <div class="card shadow">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">Personalizing for: <%= @guest&.first_name %> <%= @guest&.last_name %></h5>
+    </div>
+    <div class="card-body">
+      <%= form_with url: send_embedded_email_event_path(params[:event_id] || @event_id), method: :post, local: true do |f| %>
+        <%= hidden_field_tag :guest_id, params[:guest_id] %>
+        <%= hidden_field_tag :template_id, @email_template.id %>
+
+        <div class="form-group mb-4">
+          <label class="font-weight-bold">Subject Line</label>
+          <%= text_field_tag :subject, @email_template.subject.gsub('{{event_name}}', @event&.title || ""), class: "form-control form-control-lg" %>
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="font-weight-bold">Message Content (Edit if needed)</label>
+          <%= text_area_tag :body, preview_body, class: "form-control", rows: 12 %>
+          <small class="text-muted">You can manually add a personal note here for this specific guest before sending.</small>
+        </div>
+
+        <div class="alert alert-success">
+          <strong>Gmail Handshake Active:</strong> This will be sent via <b>fashionxtllc@gmail.com</b>
+        </div>
+
+        <div class="form-actions mt-5">
+          <%= f.submit "Finalize & Send Invitation", class: "btn btn-success btn-lg btn-block" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

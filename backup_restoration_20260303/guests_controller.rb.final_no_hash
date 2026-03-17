@@ -1,0 +1,48 @@
+class GuestsController < ApplicationController
+  before_action :set_event
+  before_action :set_guest, only: [:edit, :update, :destroy]
+
+  def new
+    @guest = @event.guests.build
+    render :new, locals: { guest: @guest }
+  end
+
+  def edit
+    render :edit, locals: { guest: @guest }
+  end
+
+  def create
+    @guest = @event.guests.build(guest_params)
+    respond_to do |format|
+      if @guest.save
+        format.html { redirect_to event_path(@event), notice: "Guest created." }
+      else
+        format.html { render :new, status: :unprocessable_entity, locals: { guest: @guest } }
+      end
+    end
+  end
+
+  def update
+    respond_to do |format|
+      if @guest.update(guest_params)
+        format.html { redirect_to event_path(@event), notice: "Guest updated." }
+      else
+        format.html { render :edit, status: :unprocessable_entity, locals: { guest: @guest } }
+      end
+    end
+  end
+
+  private
+
+  def set_event
+    @event = Event.find(params[:event_id])
+  end
+
+  def set_guest
+    @guest = @event.guests.find(params[:id])
+  end
+
+  def guest_params
+    params.require(:guest).permit(:first_name, :last_name, :email, :affiliation, :category, :section, :alloted_seats, :commited_seats, :status)
+  end
+end

@@ -1,0 +1,50 @@
+<div class="container">
+  <h1><%= @event.title %></h1>
+  <p><%= @event.description %></p>
+
+  <h3>Guest List</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Email</th>
+        <th>Affiliation</th>
+        <th>Category</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @event.guests.each do |guest| %>
+        <tr>
+          <td><%= guest.first_name %></td>
+          <td><%= guest.last_name %></td>
+          <td><%= guest.email %></td>
+          <td><%= guest.affiliation %></td>
+          <td><%= guest.category %></td>
+          <td>
+            <form action="/email_services/new" method="get" data-turbo="false" style="display:flex; gap: 5px;">
+              <input type="hidden" name="event_id" value="<%= @event.id %>">
+              <input type="hidden" name="guest_id" value="<%= guest.id %>">
+              <select name="template_id" class="form-control form-control-sm" required>
+                <option value="">Select Template</option>
+                <% EmailTemplate.all.each do |t| %>
+                  <option value="<%= t.id %>"><%= t.name %></option>
+                <% end %>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Go</button>
+            </form>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <div class="actions">
+    <%= link_to 'Edit Event', edit_event_path(@event), class: 'btn btn-secondary' %>
+    <%= link_to 'Download Guest List', download_guests_event_path(@event, format: :csv), class: 'btn btn-info' %>
+    <%= link_to 'Back', events_path, class: 'btn btn-light' %>
+  </div>
+</div>

@@ -1,107 +1,66 @@
-# frozen_string_literal: true
-
-# ReferralsController manages the referral process for guests.
 class ReferralsController < ApplicationController
-  before_action :authenticate_user!, only: %i[edit update]
-  before_action :set_event, only: %i[edit update]
-  before_action :set_referral, only: %i[edit update]
+  before_action :set_event
 
-  def new
-    random_code = params[:random_code]
-    @guest = Guest.find_by(rsvp_link: random_code)
-    return if @guest
+  def create
+    @referrer = @event.guests.find_by(id: params[:guest_id])
+    
+    if @referrer.nil?
+      return redirect_to event_path(@event), alert: "Guest not found."
+    end
 
-    render plain: 'link not working'
-  end
+    # find_or_initialize ensures we dont create duplicates for the same guest
+    @referral = @event.referrals.find_or_initialize_by(guest_id: @referrer.id)
 
-  def referral_creation
-    friend_emails = params[:friend_emails]&.split(',')&.map(&:strip) # Split emails and remove extra spaces
-    random_code = params[:random_code]
-    @guest = Guest.find_by(rsvp_link: random_code)
-
-    if @guest && friend_emails.present?
-      friend_emails.each do |emails|
-        # Create or find a referral for each friend's email
-        referral = Referral.find_or_create_by(
-          event_id: @guest.event_id,
-          guest_id: @guest.id,
-          email: @guest.email,
-          name: "#{@guest.first_name} #{@guest.last_name}",
-          referred: emails,
-          ref_code: @guest.id
-        )
-
-        # Send referral email to each friend
-        UserMailer.referral_confirmation(emails).deliver_now if referral.persisted?
-      end
-
-      respond_to do |format|
-        format.html { head :no_content }
-        format.js
+    if @referral.new_record?
+      @referral.assign_attributes(
+        email: @referrer.email,
+        name: "#{@referrer.first_name} #{@referrer.last_name}",
+        referred_friend_name: "#{@referrer.first_name} #{@referrer.last_name}",
+        referrer_name: "#{@referrer.first_name} #{@referrer.last_name}",
+        referrer_email: @referrer.email,
+        status: "Awaiting Click",
+        referred: "Pending",
+        # ref_code is an integer in your schema! Using a random number instead of hex.
+        ref_code: rand(100_000..999_999)
+      )
+      
+      if @referral.save
+        flash[:notice] = "Guest added to Referral Ledger."
+      else
+        flash[:alert] = "Error: #{@referral.errors.full_messages.join(", ")}"
       end
     else
-      flash[:alert] = "At least one friend's email is required to create referrals."
-      redirect_to root_path
+      flash[:notice] = "Guest is already in the Ledger."
     end
+
+    redirect_to event_path(@event)
   end
 
-  # GET /referrals/1/edit
-  def edit; end
+  def add_box_office_referral
+  email = params[:email].downcase
+  # Try to find a guest, or create a placeholder name from email
+  @referrer = @event.guests.find_by(email: email)
+  name = @referrer ? "#{@referrer.first_name} #{@referrer.last_name}" : email.split("@").first.capitalize
 
-  # PATCH/PUT /referrals/1 or /referrals/1.json
-  def update
-    #  @referral = Referral.find(params[:id])
-    if params[:reward_method] == 'reward/ticket'
-      # the_referral_parametrization = {
-      #   email: @referral.email,
-      #   name: @referral.name,
-      #   referred: @referral.referred,
-      #   status: @referral.status,
-      #   tickets: @referral.tickets,
-      #   amount: @referral.amount,
-      #   reward_method: 'reward/ticket',
-      #   reward_input: params[:reward_input],
-      #   reward_value: params[:reward_input] * tickets,
-      #   guest_id: @guest.id,
-      #   ref_code: @guest.id
-      #  }
-      @referral.update(referral_params)
-      @referral.update_attribute(:reward_value,
-        referral_params[:reward_input].to_f * @referral.tickets)
-    elsif params[:reward_method] == 'reward percentage %'
-      # the_referral_parametrization = {
-      #   email: @referral.email,
-      #   name: @referral.name,
-      #   referred: @referral.referred,
-      #   status: @referral.status,
-      #   tickets: @referral.tickets,
-      #   amount: @referral.amount,
-      #   reward_method: 'reward percentage %',
-      #   reward_input: params[:reward_input],
-      #   reward_value: ((@referral.amount) * params[:reward_input]) / 100,
-      #   guest_id: @guest.id,
-      #   ref_code: @guest.id
-      #  }
-      @referral.update(referral_params)
-      @referral.update_attribute(:reward_value,
-        (@referral.amount * referral_params[:reward_input].to_f) / 100)
-    end
+  @referral = @event.referrals.find_or_initialize_by(email: email)
+  
+  if @referral.new_record?
+    @referral.assign_attributes(
+      name: name,
+      referred_friend_name: name,
+      referrer_name: name,
+      referrer_email: email,
+      status: "Awaiting Click",
+      referred: "Pending",
+      ref_code: rand(100_000..999_999)
+    )
+    @referral.save
   end
+  head :ok # Background task needs no redirect
+end
 
   private
-
   def set_event
     @event = Event.find(params[:event_id])
-  end
-
-  # Use callbacks to share common setup or constraints between actions.
-  def set_referral
-    @referral = @event.referrals.find(params[:id])
-  end
-
-  # Only allow a list of trusted parameters through.
-  def referral_params
-    params.require(:referral).permit(:event_id, :guest_id, :email, :name, :referred, :status, :tickets, :amount,
-      :reward_method, :reward_input, :ref_code, :reward_value)
   end
 end

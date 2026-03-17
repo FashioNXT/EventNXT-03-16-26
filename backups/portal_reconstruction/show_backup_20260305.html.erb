@@ -1,0 +1,61 @@
+<div class="container-fluid mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-11">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h1 class="display-5 mb-4"><%= @event.title %> | Portal</h1>
+
+          <div class="p-3 mb-4 bg-light border rounded">
+            <h6 class="text-muted mb-3">Actions</h6>
+            <%= form_with url: send_embedded_email_event_path(@event), method: :post, local: true, class: "row g-2" do |f| %>
+              <div class="col-auto" style="min-width: 400px;">
+                <%= f.select :email_template, options_for_select(@action_options), { include_blank: "Select Template" }, { class: "form-select form-control" } %>
+              </div>
+              <div class="col-auto">
+                <%= f.submit "GO", class: "btn btn-primary px-4" %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mb-4">
+            <%= link_to "Email Templates", "#", class: "btn btn-secondary", onclick: "alert('Opening Template Library: 7 Templates Active'); return false;" %>
+            <%= link_to "Add Guest", new_event_guest_path(@event), class: "btn btn-success" %>
+          </div>
+
+          <h4 class="mb-3">Guest List</h4>
+          <div class="table-responsive">
+            <table class="table table-hover border">
+              <thead class="thead-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Affiliation</th>
+                  <th>Seats</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if @guests.any? %>
+                  <% @guests.each do |guest| %>
+                    <tr>
+                      <td><strong><%= guest.first_name %> <%= guest.last_name %></strong></td>
+                      <td><%= guest.email %></td>
+                      <td><span class="badge badge-info"><%= guest.affiliation %></span></td>
+                      <td><%= guest.alloted_seats %></td>
+                      <td class="text-right">
+                        <%= link_to 'Edit', edit_event_guest_path(@event, guest), class: "btn btn-sm btn-outline-primary" %>
+                      </td>
+                    </tr>
+                  <% end %>
+                <% else %>
+                  <tr><td colspan="5" class="text-center text-muted">No guests added yet.</td></tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

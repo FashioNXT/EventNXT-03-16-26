@@ -4,6 +4,11 @@ require_relative 'boot'
 
 require 'rails/all'
 
+# Manually load the NXT brand strategies to ensure they are available to all initializers
+require_relative '../lib/omniauth/strategies/cast_nxt'
+require_relative '../lib/omniauth/strategies/pla_nxt'
+require_relative '../lib/omniauth/strategies/event_nxt'
+
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)

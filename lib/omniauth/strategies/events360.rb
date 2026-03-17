@@ -1,35 +1,20 @@
-# frozen_string_literal: true
-
 require 'omniauth-oauth2'
-require Rails.root.join('lib', 'constants')
 
 module OmniAuth
   module Strategies
-    # Custom OAuth Strategy for EventNXT
-    class EventNXT < OmniAuth::Strategies::OAuth2
-      Rails.logger.info 'Loading OmniAuth::Strategies::EventNXT'
-      option :name, Constants::EventNXT::NAME
+    class Events360 < OmniAuth::Strategies::OAuth2
+      # This identifies the "Parent" to the "Child"
+      option :name, 'events360'
 
+      # This tells the child app where to find the parent portal locally
       option :client_options, {
-        site: Constants::EventNXT::URL,
-        authorize_url: "#{Constants::EventNXT::URL}/oauth/authorize",
-        token_url: "#{Constants::EventNXT::URL}/oauth/token",
-        scope: 'public'
+        site: "http://localhost:3000",
+        authorize_url: "http://localhost:3000/oauth/authorize",
+        token_url: "http://localhost:3000/oauth/token"
       }
 
-      uid do
-        raw_info['id']
-      end
-
-      info do
-        {
-          name: raw_info['name'],
-          email: raw_info['email']
-        }
-      end
-
       def raw_info
-        @raw_info ||= access_token.get('/api/user').parsed
+        @raw_info ||= access_token.get('/api/v1/me').parsed
       end
     end
   end

@@ -1,71 +1,51 @@
 <style>
-  .highlight-heading {
-    background-color: #333; /* or any other dark grey color you prefer */
-    color: #fff; /* text color for better visibility */
+  .highlight-heading { background-color: #333; color: #fff; }
+  .student-btn { 
+    display: inline-block; padding: 10px 20px; 
+    background-color: #4caf50; color: #fff !important; 
+    text-decoration: none; border-radius: 5px; border: none; 
+    cursor: pointer; margin-right: 10px;
   }
-
-  .small-body-container {
-    width: 800px; /* Set the width */
-    height: 100px; /* Maintain aspect ratio */
-    border: 1px solid #ccc;
-    overflow: auto; /* Add overflow to allow scrolling if content is larger */
-  }
-
-
 </style>
 
-<% if @errors.present? %>
-  <div class="alert alert-danger">
-    <p><%= @errors %></p>
+<div id="template-root" style="margin-top: 50px; padding: 20px; border-top: 2px solid #eee;">
+  <h2 style="font-size: 32px; color: #333; margin-bottom: 20px;">Email Templates Summary</h2>
+  
+  <div style="margin-bottom: 20px;">
+    <button id="modify-template-btn" onclick="toggleTemplateSummary()" class="student-btn">MODIFY Template</button>
+    <%= link_to 'Add New Template', new_email_template_path, id: 'add-new-template-link', class: 'student-btn', style: 'display: none;' %>
   </div>
-<% end %>
 
-<h2 id="template-summary-heading" style="margin-left:20%;margin-bottom:20px;margin-top:40px; font-size: 56px; color: #333; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);">Email Templates Summary</h2>
-<div id="template-summary-container" class="container" style="display:none;">
-  <table class="table table-striped table-hover">
-    <thead>
-      <tr class="highlight-heading">
-        <th>Template Name</th>
-        <th>Subject</th>
-        <th>Update Template</th>
-        <th>Delete Template</th>
-      </tr>
-    </thead>
-    <% if @email_templates && !@email_templates.empty? %>
+  <div id="template-summary-container" style="display:none;">
+    <table class="table table-striped table-hover">
+      <thead>
+        <tr class="highlight-heading">
+          <th>Template Name</th>
+          <th>Subject</th>
+          <th>Update</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
       <tbody>
-        <% @email_templates.each do |email_template| %>
+        <% @email_templates.each do |template| %>
           <tr>
-            <td><%= email_template[:name] %></td>
-            <td><%= email_template[:subject] %></td>
-            <td>
-              <%= link_to 'Edit', edit_email_template_path(email_template.id), style: 'display: inline-block; padding: 10px 10px; background-color: #4caf50; color: #fff; text-decoration: none; border: none; border-radius: 5px; cursor: pointer', class: 'button' %>
-            </td>
-            <td>
-              <%= link_to 'Delete', destroy_email_template_path(email_template), method: :delete, style: 'display: inline-block; padding: 10px 10px; background-color: #4caf50; color: #fff; text-decoration: none; border: none; border-radius: 5px; cursor: pointer', class: 'button' %>
-            </td>
+            <td><%= template.name %></td>
+            <td><%= template.subject %></td>
+            <td><%= link_to 'Edit', edit_email_template_path(template), class: 'btn btn-sm btn-success' %></td>
+            <td><%= link_to 'Delete', email_template_path(template), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-danger' %></td>
           </tr>
         <% end %>
       </tbody>
-    <% end %>
-  </table>
+    </table>
+  </div>
 </div>
 
-<%= link_to 'Add New Template', new_email_template_path, id: 'add-new-template-link',style: 'display: none; padding: 10px 20px; background-color: #4caf50; color: #fff; text-decoration: none; border: none; border-radius: 5px; cursor: pointer;margin-left:25%;margin-bottom:30px;width:180px;', class: 'button' %>
-<button id="modify-template-btn" onclick="toggleTemplateSummary()" style="padding: 10px 20px; background-color: #4caf50; color: #fff; text-decoration: none; border: none; border-radius: 5px; cursor: pointer;margin-left:25%;margin-bottom:30px">MODIFY Template</button>
 <script>
   function toggleTemplateSummary() {
     var container = document.getElementById('template-summary-container');
-    var button = document.getElementById('modify-template-btn');
-    var addNewTemplateLink = document.getElementById('add-new-template-link');
-    
-    if (container.style.display === 'none') {
-      container.style.display = 'block';
-      button.style.display = 'block';
-      addNewTemplateLink.style.display = 'block';
-    } else {
-      container.style.display = 'none';
-      button.style.display = 'block';
-      addNewTemplateLink.style.display = 'none';
-    }
+    var addLink = document.getElementById('add-new-template-link');
+    var isHidden = container.style.display === 'none';
+    container.style.display = isHidden ? 'block' : 'none';
+    addLink.style.display = isHidden ? 'inline-block' : 'none';
   }
 </script>

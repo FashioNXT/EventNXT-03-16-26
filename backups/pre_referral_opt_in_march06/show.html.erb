@@ -1,0 +1,155 @@
+<div class="container-fluid mt-4">
+  <h1 class="display-5 mb-4"><%= @event.title %> | Portal</h1>
+
+  <div class="mb-4 border-bottom pb-3">
+    <%= render partial: 'event', locals: { event: @event } %>
+  </div>
+
+  <div class="mb-4">
+    <div class="d-flex justify-content-between mb-2">
+      <h4>Seating Capacity</h4>
+      <%= link_to "Add New Seating", new_event_seat_path(@event), class: "btn btn-sm btn-primary" %>
+    </div>
+    <div id="seats_table">
+      <table class="table border">
+        <thead class="bg-light">
+          <tr>
+            <th>Section</th>
+            <th>Category</th>
+            <th>Seating Capacity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @seats.each do |seat| %>
+            <tr>
+              <td><%= seat.section %></td>
+              <td><%= seat.category %></td>
+              <td><%= seat.total_count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mb-4 bg-light p-3 border rounded">
+    <h4>Seating Summary</h4>
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th>Category</th>
+          <th>Total Capacity</th>
+          <th>Committed</th>
+          <th>Remaining</th>
+          <th>Sold</th>
+          <th>Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @seating_summary.each do |s| %>
+          <tr>
+            <td><%= s[:section] %></td>
+            <td><%= s[:category] %></td>
+            <td><%= s[:total_seats] %></td>
+            <td><%= s[:seats_assigned] %></td>
+            <td><%= s[:total_seats].to_i - s[:seats_assigned].to_i %></td>
+            <td><%= s[:sold] || 0 %></td>
+            <td>$<%= s[:revenue] || 0 %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="p-3 mb-4 bg-dark text-white rounded d-flex justify-content-between align-items-center">
+    <h6 class="mb-0">Actions: Select Template for Guest List</h6>
+    <div class="input-group w-50">
+      <%= select_tag :master_template, options_for_select(@action_options), { include_blank: "Select Template", class: "custom-select", id: "master-template" } %>
+      <div class="input-group-append">
+        <a href="/email_templates" class="btn btn-primary border-white">Manage Library</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Invited Guest List</h4>
+    <div>
+      <%= link_to "Add Guest", new_event_guest_path(@event), class: "btn btn-sm btn-success" %>
+    </div>
+  </div>
+
+  <table class="table border table-hover">
+    <thead class="bg-light">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Section/Category</th>
+        <th>Perks/Comments</th>
+        <th>Allotted</th>
+        <th>Committed</th>
+        <th>Status</th>
+        <th style="width: 380px;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @guests.each do |guest| %>
+        <tr>
+          <td><%= guest.first_name %> <%= guest.last_name %></td>
+          <td><small><%= guest.email %></small></td>
+          <td><small><b>Sec:</b> <%= guest.section || '-' %><br><b>Cat:</b> <%= guest.category || '-' %></small></td>
+          <td><small><b>P:</b> <%= guest.try(:perks).to_s.truncate(20) %><br><b>C:</b> <%= guest.try(:comments).to_s.truncate(20) %></small></td>
+          <td><%= guest.alloted_seats %></td>
+          <td><%= guest.commited_seats || 0 %></td>
+          <td>
+            <span class="badge <%= guest.commited_seats.to_i > 0 ? 'badge-success' : 'badge-secondary' %>">
+              <%= guest.commited_seats.to_i > 0 ? 'Confirmed' : 'Pending' %>
+            </span>
+          </td>
+          <td>
+            <div class="d-flex align-items-center">
+              <%# ORIGINAL TEMPLATE PUL DOWN RESTORED %>
+              <div class="input-group input-group-sm mr-2" style="width: 220px;">
+                <select class="custom-select" id="select_<%= guest.id %>">
+                  <option value="">Select Template...</option>
+                  <% EmailTemplate.where.not(name: 'Friend Referral Invitation').each do |t| %>
+                    <option value="<%= t.id %>"><%= t.name %></option>
+                  <% end %>
+                </select>
+                <div class="input-group-append">
+                  <button class="btn btn-primary" onclick="var tid = document.getElementById('select_<%= guest.id %>').value; if(tid) { window.location.href='/email_templates/' + tid + '/edit?guest_id=<%= guest.id %>&event_id=<%= @event.id %>'; } else { alert('Please select a template'); }">GO</button>
+                </div>
+              </div>
+              
+              <%# NEW EDIT AND DELETE BUTTONS %>
+              <div class="btn-group">
+                <%= link_to "Edit", edit_event_guest_path(@event, guest), class: "btn btn-sm btn-outline-info" %>
+                <%= link_to "Del", event_guest_path(@event, guest), method: :delete, data: { confirm: 'Are you sure?' }, class: "btn btn-sm btn-outline-danger" %>
+              </div>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div class="mt-5">
+    <%= render partial: 'ticket_sales/index', locals: { ticket_sales: @ticket_sales } %>
+  </div>
+
+  <div class="mt-4 p-3 border-top">
+    <h4>Referral Rewards</h4>
+    <table class="table table-striped">
+      <thead><tr><th>Referred Email</th><th>Status</th><th>Purchase Date</th></tr></thead>
+      <tbody>
+        <% @referral_data.each do |ref| %>
+          <tr>
+            <td><%= ref.email %></td>
+            <td><%= ref.status %></td>
+            <td><%= ref.created_at.strftime("%B %d, %Y") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

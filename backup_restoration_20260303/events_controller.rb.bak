@@ -1,0 +1,56 @@
+class EventsController < ApplicationController
+  def index
+    @events = Event.where(user_id: session[:user_id])
+  end
+
+  def show
+    @event = Event.find(params[:id])
+    
+    # 1. Satisfy lines 46 & 77 (Seating)
+    @seating_summary = @event.calculate_seating_summary([])
+    @seats = @seating_summary 
+    
+    # 2. Satisfy Guest list
+    @guests = @event.guests
+    
+    # 3. Satisfy Referral list (Line 235 Fix)
+    @referrals = @event.referrals
+    @referral_data = @referrals # This prevents the nil:NilClass error
+  end
+
+  def new
+    @event = Event.new
+  end
+
+  def create
+    @event = Event.new(event_params)
+    # Ensure the event is owned by the logged-in user for Mailer context
+    @event.user_id = session[:user_id]
+    
+    if params[:event][:ticket_source].present?
+      @event.ticket_source = params[:event][:ticket_source].downcase
+    end
+
+    if @event.save
+      redirect_to event_path(@event), notice: "Event created successfully."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @event = Event.find(params[:id])
+    @event.destroy
+    redirect_to events_path, notice: "Event deleted."
+  end
+
+  def set_role
+    redirect_to root_path
+  end
+
+  private
+
+  def event_params
+    params.require(:event).permit(:title, :description, :location, :date, :event_id, :ticket_source)
+  end
+end

@@ -1,0 +1,73 @@
+class EventsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_event, only: [:show, :edit, :update, :destroy]
+
+  TICKET_SALES = Constants::TicketSales
+
+  def index
+    @events = current_user.events
+  end
+
+  def show
+    @guests = @event.guests
+    @seats = Seat.where(event_id: @event.id)
+    @external_events, @ticket_sales = fetch_and_show_ticket_sales
+    @seating_summary = @event.calculate_seating_summary(@ticket_sales)
+    @referral_data = @event.update_referral_data(@ticket_sales)
+  end
+
+  def new
+    @event = current_user.events.new
+    render :new, locals: { event: @event }
+  end
+
+  def edit
+    render :edit, locals: { event: @event }
+  end
+
+  def create
+    @event = current_user.events.new(event_params)
+    if @event.save
+      redirect_to event_url(@event), notice: 'Event was successfully created.'
+    else
+      render :new, status: :unprocessable_entity, locals: { event: @event }
+    end
+  end
+
+  def update
+    if @event.update(event_params)
+      redirect_to event_url(@event), notice: 'Event was successfully updated.'
+    else
+      render :edit, status: :unprocessable_entity, locals: { event: @event }
+    end
+  end
+
+  def destroy
+    @event.destroy
+    redirect_to events_url, notice: 'Event was successfully destroyed.'
+  end
+
+  private
+
+  def set_event
+    @event = current_user.events.find(params[:id])
+  end
+
+  def event_params
+    params.require(:event).permit(:title, :address, :description, :datetime, :event_avatar, :event_box_office, :ticket_source)
+  end
+
+  def fetch_and_show_ticket_sales
+    external_events = []
+    ticket_sales = []
+
+    if @event.ticket_source == TICKET_SALES::Source::SPREADSHEET && @event.event_box_office.present?
+      spreadsheet_service = TicketSalesSpreadsheetService.new(@event)
+      ticket_sales = spreadsheet_service.import_data(@event.event_box_office)
+    elsif @event.ticket_source == TICKET_SALES::Source::EVENTBRITE
+      # Eventbrite logic placeholder
+    end
+
+    [external_events, ticket_sales]
+  end
+end

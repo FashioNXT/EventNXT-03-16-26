@@ -1,0 +1,16 @@
+Rails.application.routes.draw do
+  resources :events do
+    member do
+      get 'referral_portal'
+      post 'invite_friend'
+      patch 'update_template'
+      get 'send_email'
+      post 'confirm_send_email'
+    end
+    resources :guests
+    resources :seats
+  end
+  
+  get 'rsvp/:id', to: 'guests#rsvp', as: 'rsvp'
+  root 'events#index'
+end

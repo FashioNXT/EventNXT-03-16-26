@@ -1,0 +1,39 @@
+<div class="card mb-4 shadow-sm border-dark">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Event Details</h5>
+    <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#editEventForm">Edit Info</button>
+  </div>
+  <div class="card-body bg-light">
+    <div class="row">
+      <div class="col-md-4"><strong>Name:</strong> <%= @event.title %></div>
+      <div class="col-md-4"><strong>Date:</strong> <%= @event.datetime&.strftime("%B %d, %Y %I:%M %p") %></div>
+      <div class="col-md-4"><strong>Address:</strong> <%= @event.address %></div>
+    </div>
+    <hr>
+    <div class="row">
+      <div class="col-md-6">
+        <strong>Box Office URL:</strong> 
+        <span class="text-primary"><%= @event.event_box_office.presence || "Not Set" %></span>
+      </div>
+      <div class="col-md-6">
+        <strong>Event Site ID:</strong> 
+        <span class="text-muted"><%= @event.event_site_url.presence || "Not Set" %></span>
+      </div>
+    </div>
+  </div>
+  <div class="collapse border-top" id="editEventForm">
+    <div class="card-body bg-white">
+      <%= form_with(model: @event, local: true) do |f| %>
+        <div class="row g-3">
+          <div class="col-md-6"><%= f.label :title %><%= f.text_field :title, class: "form-control" %></div>
+          <div class="col-md-6"><%= f.label :datetime %><%= f.datetime_local_field :datetime, class: "form-control" %></div>
+          <div class="col-md-12"><%= f.label :address %><%= f.text_field :address, class: "form-control" %></div>
+          <div class="col-md-4"><%= f.label :event_box_office %><%= f.text_field :event_box_office, class: "form-control" %></div>
+          <div class="col-md-4"><%= f.label :event_site_url %><%= f.text_field :event_site_url, class: "form-control" %></div>
+          <div class="col-md-4"><%= f.label :event_avatar %><%= f.text_field :event_avatar, class: "form-control" %></div>
+          <div class="col-12 text-end"><%= f.submit "Update Event", class: "btn btn-dark" %></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

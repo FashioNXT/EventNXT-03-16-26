@@ -1,0 +1,35 @@
+<div class="container mt-5 text-center">
+  <div class="card shadow-lg p-5 border-success">
+    <h2 class="mb-4 text-success">Verified Invitation</h2>
+    <h3 class="mb-3">Welcome, <%= @guest.first_name %> <%= @guest.last_name %>!</h3>
+    <p class="lead">You are officially invited to: <strong><%= @event.title %></strong></p>
+    
+    <hr class="my-4">
+    
+    <div class="booking-section p-4 bg-light border rounded">
+      <h4>Complete Your RSVP</h4>
+      <p class="mb-4">You have <strong><%= @guest.alloted_seats || 1 %></strong> seats available.</p>
+      
+      <%= form_with url: tickets_path, method: :post, local: true, class: "d-inline-block" do |f| %>
+        <%= hidden_field_tag :guest_id, @guest.id %>
+        
+        <div class="form-group mb-3">
+          <label for="seats_claimed" class="font-weight-bold">How many seats would you like to claim?</label>
+          <%= select_tag :seats_claimed, 
+              options_for_select(1..(@guest.alloted_seats || 1)), 
+              id: "seats_claimed",
+              class: "form-control form-control-lg mx-auto", 
+              style: "max-width: 200px;" %>
+        </div>
+        
+        <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+          Confirm My Attendance
+        </button>
+      <% end %>
+    </div>
+
+    <div class="mt-4">
+      <small class="text-muted">Handshake Token: <%= params[:rsvp_link] %></small>
+    </div>
+  </div>
+</div>

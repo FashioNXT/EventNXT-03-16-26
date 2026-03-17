@@ -1,44 +1,20 @@
-<h1>Editing event</h1>
-
-<%= render "form", event: @event %>
-
-<br>
-
-<div>
-  <%= link_to "Show this event", @event, class: 'btn btn-primary', style: 'margin-right: 10px;' %>
-  <%= link_to "Back to events", events_path, class: 'btn btn-secondary' %>
+<div class="container mt-4">
+  <div class="card shadow border-dark">
+    <div class="card-header bg-dark text-white"><h3>Edit Event Details</h3></div>
+    <div class="card-body">
+      <%= form_with(model: @event, local: true) do |f| %>
+        <div class="row g-3">
+          <div class="col-md-6"><%= f.label :title %><%= f.text_field :title, class: "form-control" %></div>
+          <div class="col-md-6"><%= f.label :datetime %><%= f.datetime_local_field :datetime, class: "form-control" %></div>
+          <div class="col-md-12"><%= f.label :address %><%= f.text_field :address, class: "form-control" %></div>
+          <div class="col-md-6"><%= f.label :event_box_office, "Box Office URL" %><%= f.text_field :event_box_office, class: "form-control" %></div>
+          <div class="col-md-6"><%= f.label :event_site_url, "Site ID" %><%= f.text_field :event_site_url, class: "form-control" %></div>
+          <div class="col-12 text-end mt-3">
+            <%= link_to "Cancel", event_path(@event), class: "btn btn-outline-secondary me-2" %>
+            <%= f.submit "Update Event", class: "btn btn-dark" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
 </div>
-
-<style>
-  .btn {
-    display: inline-block;
-    padding: 10px 20px;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: center;
-    text-decoration: none;
-    border-radius: 5px;
-  }
-
-  .btn-primary {
-    background-color: #007bff;
-    color: white;
-    border: 1px solid #007bff;
-  }
-
-  .btn-primary:hover {
-    background-color: #0056b3;
-    border-color: #0056b3;
-  }
-
-  .btn-secondary {
-    background-color: #6c757d;
-    color: white;
-    border: 1px solid #6c757d;
-  }
-
-  .btn-secondary:hover {
-    background-color: #5a6268;
-    border-color: #545b62;
-  }
-</style>

@@ -1,12 +1,18 @@
 # frozen_string_literal: true
 
 module Constants
-  APP_URL = ENV['APP_URL'] || 'http://localhost'
+  APP_URL = ENV['APP_URL'] || 'http://localhost:3001'
+
+  module Events360
+    SYM = :events360
+    NAME = 'events360'
+    URL = ENV['EVENTS360_URL'] || 'http://localhost:3000'
+  end
 
   module EventNXT
     SYM = :eventnxt
     NAME = 'eventnxt'
-    URL = ENV['EVENTNXT_URL']
+    URL = ENV['EVENTNXT_URL'] || 'http://localhost:3001'
     CLIENT_ID = ENV['EVENTNXT_CLIENT_ID']
     CLIENT_SECRET = ENV['EVENTNXT_CLIENT_SECRET']
     module Mock
@@ -14,15 +20,6 @@ module Constants
       USER2 = :eventnxt_user2
       USER3 = :eventnxt_user3
     end
-  end
-
-  module Eventbrite
-    SYM = :eventbrite
-    NAME = 'eventbrite'
-    URL = ENV['EVENTBRITE_URL'] || 'https://www.eventbrite.com'
-    API_URL = ENV['EVENTBRITE_API_URL'] || 'https://www.eventbriteapi.com/v3'
-    CLIENT_ID = ENV['EVENTBRITE_CLIENT_ID']
-    CLIENT_SECRET = ENV['EVENTBRITE_CLIENT_SECRET']
   end
 
   module CastNXT
@@ -39,6 +36,15 @@ module Constants
     BASE_URL = ENV['PLANXT_BASE_URL'] || 'https://planxt.com'
     CLIENT_ID = ENV['PLANXT_CLIENT_ID']
     CLIENT_SECRET = ENV['PLANXT_CLIENT_SECRET']
+  end
+
+  module Eventbrite
+    SYM = :eventbrite
+    NAME = 'eventbrite'
+    URL = ENV['EVENTBRITE_URL'] || 'https://www.eventbrite.com'
+    API_URL = ENV['EVENTBRITE_API_URL'] || 'https://www.eventbriteapi.com/v3'
+    CLIENT_ID = ENV['EVENTBRITE_CLIENT_ID']
+    CLIENT_SECRET = ENV['EVENTBRITE_CLIENT_SECRET']
   end
 
   module TicketSales

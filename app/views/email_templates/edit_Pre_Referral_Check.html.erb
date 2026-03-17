@@ -1,0 +1,80 @@
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Preview & Personalize Invitation</h1>
+    <%= link_to 'Back to Portal', event_path(params[:event_id] || @event_id), class: 'btn btn-outline-secondary' %>
+  </div>
+
+  <% 
+    @guest = Guest.find_by(id: params[:guest_id])
+    @event = Event.find_by(id: params[:event_id])
+    is_referral_mode = (@email_template.name == 'Referral Invitation')
+    
+    token = @guest&.rsvp_link.presence || "MISSING_TOKEN"
+    secure_rsvp_url = "http://localhost:3002/book_seats/#{token}"
+    
+    preview_body = @email_template.body
+    if @guest && @event
+      preview_body = preview_body.gsub('{{guest_name}}', "#{@guest.first_name} #{@guest.last_name}")
+                                 .gsub('{{event_name}}', @event.title)
+                                 .gsub('{{rsvp_link}}', secure_rsvp_url)
+    end
+
+    target_url = is_referral_mode ? send_referral_invites_event_guest_path(@event.id, @guest.id) : send_embedded_email_event_path(@event.id)
+  %>
+
+  <div class="card shadow border-<%= token == "MISSING_TOKEN" ? 'danger' : 'success' %>">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">Refining for: <%= @guest&.first_name %> <%= @guest&.last_name %></h5>
+    </div>
+    <div class="card-body">
+      <% if token == "MISSING_TOKEN" %>
+        <div class="alert alert-danger"><strong>Handshake Error:</strong> Guest is missing a secure token.</div>
+      <% end %>
+
+      <% if is_referral_mode %>
+        <div class="alert alert-success border-success mb-4">
+          <h5><i class="mr-2">🤝</i>Referral Handshake Active</h5>
+          <p class="mb-0 small">Enter the friends below. After you send, they will automatically receive the invitation.</p>
+        </div>
+      <% end %>
+
+      <%= form_with url: target_url, method: :post, local: true do |f| %>
+        <%= hidden_field_tag :guest_id, params[:guest_id] %>
+        <%= hidden_field_tag :template_id, @email_template.id %>
+
+        <% if is_referral_mode %>
+          <div class="bg-light p-3 border rounded mb-4">
+            <label class="font-weight-bold">Add Referred Persons (Friends)</label>
+            <% 5.times do |i| %>
+              <div class="form-row mb-2">
+                <div class="col-6">
+                  <input type="text" name="referrals[][name]" placeholder="Friend's Name" class="form-control form-control-sm">
+                </div>
+                <div class="col-6">
+                  <input type="email" name="referrals[][email]" placeholder="Friend's Email" class="form-control form-control-sm">
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="form-group mb-4">
+          <label class="font-weight-bold">Subject Line</label>
+          <%= text_field_tag :subject, @email_template.subject.gsub('{{event_name}}', @event&.title || ""), class: "form-control form-control-lg" %>
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="font-weight-bold">Message Content (Live Preview)</label>
+          <%= text_area_tag :body, preview_body, class: "form-control", rows: 10 %>
+          <small class="text-muted">Targeting: <code><%= secure_rsvp_url %></code></small>
+        </div>
+
+        <div class="form-actions mt-4">
+          <%= f.submit is_referral_mode ? "Send to Guest & Invite Friends" : "Finalize & Send Invitation", 
+                       class: "btn btn-success btn-lg btn-block", 
+                       disabled: (token == "MISSING_TOKEN") %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

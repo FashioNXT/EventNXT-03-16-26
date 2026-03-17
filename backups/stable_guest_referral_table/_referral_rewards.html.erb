@@ -1,0 +1,84 @@
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Referral Rewards Ledger</h6>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+        <thead class="thead-light">
+          <tr>
+            <th>Referrer / Friend</th>
+            <th>First Click</th>
+            <th>Tix / Rev</th>
+            <th colspan="2">Reward Setting</th>
+            <th>Earned</th>
+            <th>Communication</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @event.referrals.each do |ref| %>
+            <tr>
+              <td>
+                <div class="font-weight-bold"><%= ref.referrer_name %></div>
+                <div class="small text-muted">To: <%= ref.referred_friend_name %></div>
+              </td>
+              <td>
+                <% if ref.clicked_at.present? %>
+                  <span class="badge badge-success">Monopoly Locked</span><br>
+                  <small><%= ref.clicked_at.strftime("%m/%d %I:%M %p") %></small>
+                <% else %>
+                  <span class="badge badge-secondary text-white">Not Clicked</span>
+                <% end %>
+              </td>
+              <td>
+                <div class="small"><strong><%= ref.tickets %></strong> Tix</div>
+                <div class="small text-success font-weight-bold">$<%= number_with_precision(ref.amount, precision: 2) %></div>
+              </td>
+              
+              <%= form_with model: [@event, ref], local: true, class: 'd-contents' do |f| %>
+                <td style="width: 85px;">
+                  <%= f.select :reward_method, [['%', 'percent'], ['$', 'fixed']], {}, { class: 'form-control form-control-sm' } %>
+                </td>
+                <td style="min-width: 110px;">
+                  <div class="input-group input-group-sm">
+                    <%= f.number_field :reward_input, step: :any, class: 'form-control', placeholder: '0.00' %>
+                    <div class="input-group-append">
+                      <button type="submit" class="btn btn-outline-primary" title="Save Reward">
+                        💾
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              <% end %>
+
+              <td class="text-success font-weight-bold text-center">
+                $<%= number_with_precision(ref.reward_earned, precision: 2) %>
+              </td>
+              
+              <td>
+                <%= form_with url: send_email_event_path(@event), method: :get, local: true, class: 'form-inline' do |f| %>
+                  <%= f.hidden_field :guest_id, value: ref.guest_id %>
+                  <div class="input-group input-group-sm">
+                    <%= f.select :template_id, 
+                        options_from_collection_for_select(@email_templates.where("name LIKE ?", "%Referral%"), :id, :name), 
+                        { prompt: 'Select' }, 
+                        { class: 'form-control', style: 'max-width: 80px;' } %>
+                    <div class="input-group-append">
+                      <%= f.submit 'GO', class: 'btn btn-info' %>
+                    </div>
+                  </div>
+                <% end %>
+              </td>
+              <td class="text-center">
+                <%= link_to event_referral_path(@event, ref), method: :delete, data: { confirm: 'Delete this record?' }, class: 'btn btn-sm btn-outline-danger' do %>
+                  <span title="Delete">🗑️</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

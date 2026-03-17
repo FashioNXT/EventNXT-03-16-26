@@ -1,0 +1,5 @@
+<label>Select Referrer (Who gets the credit?)</label>
+<% guest_list = @event ? @event.guests.pluck(:email) : [] %>
+<%= select_tag :referrer_email, 
+    options_for_select(guest_list), 
+    { include_blank: "Choose a Referrer...", class: "form-control" } %>

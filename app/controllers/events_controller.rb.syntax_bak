@@ -1,0 +1,82 @@
+class EventsController < ApplicationController
+  before_action :set_event, only: [:show, :send_email, :confirm_send_email, :referral_portal, :invite_friend]
+
+  def show
+    @guests = @event.guests.order(created_at: :desc)
+    @email_templates = EmailTemplate.where(event_id: @event.id)
+  end
+
+  def send_email
+    @template = EmailTemplate.find(params[:template_id])
+    if params[:referral_id].present?
+      @object = Referral.find(params[:referral_id])
+      @guest = @object.guest
+    else
+      @guest = Guest.find(params[:guest_id])
+      @object = @guest
+    end
+    renderer = EmailRendererService.new(@template, @object, @event, nil, request.base_url)
+    @rendered_subject = renderer.render_subject
+    @rendered_body = renderer.render_body
+  end
+
+  def confirm_send_email
+    @template = EmailTemplate.find(params[:template_id])
+    referral = params[:referral_id].present? ? Referral.find(params[:referral_id]) : nil
+    guest = params[:guest_id].present? ? Guest.find(params[:guest_id]) : referral&.guest
+
+    # Trigger the Mailer with the Safe Box parameters
+    GuestMailer.with(
+      template: @template,
+      guest: guest,
+      event: @event,
+      referral: referral,
+      base_url: request.base_url
+    ).custom_email.deliver_now
+
+    redirect_to event_path(@event), notice: "Email sent successfully to #{referral&.email || guest&.email}"
+  end
+
+
+  def referral_portal
+    @referrer_email = params[:referrer_email]
+    @referrals = @event.referrals.where(referrer_email: @referrer_email)
+  end
+
+  def invite_friend
+    # 1. Create the new Referral record using the Referrers code
+    existing_ref = @event.referrals.find_by(referrer_email: params[:referrer_email])
+    
+    @referral = @event.referrals.create!(
+      referrer_email: params[:referrer_email],
+      email: params[:friend_email],
+      referred_friend_name: params[:friend_name],
+      ref_code: existing_ref&.ref_code || rand(1000..9999),
+      status: "Awaiting Click"
+    )
+
+    # 2. Find the SPECIFIC template you named
+    template = EmailTemplate.find_by(event_id: @event.id, name: "Referred Friend Email")
+
+    # 3. Send using the Safe Box Service
+    if template
+      GuestMailer.with(
+        template: template,
+        event: @event,
+        referral: @referral,
+        base_url: request.base_url
+      ).custom_email.deliver_now
+      flash[:notice] = "Invitation sent to #{params[:friend_email]}!"
+    else
+      flash[:alert] = "Error: "Referred Friend Email" template not found for this event."
+    end
+
+    redirect_to referral_portal_event_path(@event, referrer_email: params[:referrer_email])
+  end
+
+  private
+
+  def set_event
+    @event = Event.find(params[:id])
+  end
+end

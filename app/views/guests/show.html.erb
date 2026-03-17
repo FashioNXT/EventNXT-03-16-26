@@ -1,24 +1,44 @@
-<div style="margin-bottom: 20px;">
-  <p style="color: green; font-size: 16px; font-weight: bold;"><%= notice %></p>
-</div>
+<div class="container mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><%= link_to "Events", events_path %></li>
+      <li class="breadcrumb-item"><%= link_to @guest.event.title, event_path(@guest.event) %></li>
+      <li class="breadcrumb-item active" aria-current="page">Guest Profile</li>
+    </ol>
+  </nav>
 
-<div>
-  <% @guests.each do |guest| %>
-    <div style="margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-      <h3 style="margin-top: 0; color: #333;">
-        <%= guest.first_name %> <%= guest.last_name %> - <%= guest.email %>
-        <!-- Add other guest attributes you want to display -->
-      </h3>
-      
-      <div style="margin-top: 10px;">
-        <%= link_to "Edit this guest", edit_event_guest_path(@event, guest), class: "btn", style: "background-color: green; color: white; margin-right: 10px;" %>
-        <%= button_to "Destroy this guest", event_guest_path(@event, guest), method: :delete, data: { confirm: "Are you sure?" }, class: "btn", style: "background-color: green; color: white;" %>
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <h2 class="mb-0">Guest Profile</h2>
+      <%= link_to 'Edit Guest', edit_event_guest_path(@guest.event, @guest), class: 'btn btn-sm btn-outline-light' %>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <h4>Personal Information</h4>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Full Name:</strong> <%= @guest.first_name %> <%= @guest.last_name %></li>
+            <li class="list-group-item"><strong>Email:</strong> <%= @guest.email %></li>
+            <li class="list-group-item"><strong>Status:</strong> 
+              <span class="badge <%= @guest.commited_seats.to_i > 0 ? 'badge-success' : 'badge-secondary' %>">
+                <%= @guest.commited_seats.to_i > 0 ? 'Confirmed' : 'Pending' %>
+              </span>
+            </li>
+          </ul>
+        </div>
+        <div class="col-md-6 border-left">
+          <h4>Seating & Logistics</h4>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Section:</strong> <%= @guest.section.presence || 'Unassigned' %></li>
+            <li class="list-group-item"><strong>Category:</strong> <%= @guest.category.presence || 'Unassigned' %></li>
+            <li class="list-group-item"><strong>Allotted Seats:</strong> <%= @guest.alloted_seats %></li>
+            <li class="list-group-item"><strong>Committed Seats:</strong> <%= @guest.commited_seats || 0 %></li>
+          </ul>
+        </div>
       </div>
     </div>
-  <% end %>
-</div>
-
-<div style="margin-top: 20px;">
-  <%= link_to "Back to event", event_path(@event), class: "btn btn-link", style: "margin-right: 15px;" %>
-  <%= link_to "Add New Guest", new_event_guest_path(@event), class: "btn", style: "background-color: green; color: white;" %>
+    <div class="card-footer bg-white text-right">
+      <%= link_to 'Return to Event Portal', event_path(@guest.event), class: "btn btn-primary" %>
+    </div>
+  </div>
 </div>

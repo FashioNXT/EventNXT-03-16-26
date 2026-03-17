@@ -1,0 +1,69 @@
+<div class="container mt-5">
+  <div class="card shadow">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <h2 class="mb-0">Referral Rewards Portal</h2>
+      <span class="badge bg-primary"><%= params[:referrer_email] %></span>
+    </div>
+
+    <div class="card-body">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white"><strong>Invite a New Friend</strong></div>
+        <div class="card-body">
+          <%= form_with url: invite_friend_event_path(@event), method: :post, local: true, class: "row g-3" do |f| %>
+            <%= f.hidden_field :referrer_email, value: @referrer_email %>
+            <div class="col-md-5">
+              <%= f.text_field :friend_name, class: "form-control", placeholder: "Friend Name", required: true %>
+            </div>
+            <div class="col-md-5">
+              <%= f.email_field :friend_email, class: "form-control", placeholder: "Friend Email", required: true %>
+            </div>
+            <div class="col-md-2">
+              <%= f.submit "Send Friend", class: "btn btn-success w-100" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <h4>Your Referrals for <%= @event.title %></h4>
+      
+      <table class="table table-hover mt-3">
+        <thead class="table-light">
+          <tr>
+            <th>Referred Friend</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Tickets</th>
+            <th>Amount ($)</th>
+            <th>Date Invited</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @referrals.any? %>
+            <% @referrals.each do |referral| %>
+              <tr>
+                <td><%= referral.referred_friend_name || referral.referred %></td>
+                <td><%= referral.email %></td>
+                <td>
+                  <span class="badge bg-<%= referral.status == "Purchased" ? "success" : "warning" %> text-dark">
+                    <%= referral.status %>
+                  </span>
+                </td>
+                <td><%= referral.tickets || 0 %></td>
+                <td><%= number_to_currency(referral.amount || 0) %></td>
+                <td><%= referral.created_at.strftime("%B %d, %Y") %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="6" class="text-center text-muted">No referrals yet.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <div class="mt-4">
+        <%= link_to "Back to Events", events_path, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </div>
+</div>

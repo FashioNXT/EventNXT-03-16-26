@@ -1,0 +1,46 @@
+<div class="container-fluid mt-4">
+  <div class="row bg-dark text-white p-2 align-items-center mb-3">
+    <div class="col-md-6">
+      <h5 class="mb-0">Section 7: Actions: Select Template for Guest List</h5>
+    </div>
+    <div class="col-md-6">
+      <div class="input-group">
+        <%= select_tag :selected_template, options_for_select(@action_options), { include_blank: "Select Template", class: "custom-select" } %>
+        <div class="input-group-append">
+          <a href="/email_templates" class="btn btn-primary">Manage Library</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <table class="table border table-hover">
+    <thead class="bg-light">
+      <tr>
+        <th>Name</th>
+        <th>Affiliation</th>
+        <th>Email</th>
+        <th>Allotted</th>
+        <th>Committed</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @guests.each do |guest| %>
+        <tr>
+          <td><%= guest.first_name %> <%= guest.last_name %></td>
+          <td><%= guest.affiliation %></td>
+          <td><%= guest.email %></td>
+          <td><%= guest.alloted_seats %></td>
+          <td><%= guest.commited_seats %></td>
+          <td><span class="badge badge-secondary"><%= guest.status || 'Pending' %></span></td>
+          <td>    <div class="btn-group">
+      <button class="btn btn-sm btn-primary">GO</button>
+      <%= link_to "Referral", new_event_referral_path(@event, ref_code: guest.id), class: "btn btn-sm btn-outline-success" %>
+    </div>
+</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

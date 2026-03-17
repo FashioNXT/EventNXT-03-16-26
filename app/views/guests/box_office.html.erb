@@ -1,0 +1,42 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Box Office Ledger: <%= @event.title %></h1>
+    <%= link_to 'Back to Guest List', event_guests_path(@event), class: 'btn btn-outline-secondary' %>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Friend Invited</th>
+            <th>Referrer (Guest)</th>
+            <th>Status</th>
+            <th class="text-center">Tickets</th>
+            <th class="text-end">Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @referrals && @referrals.any? %>
+            <% @referrals.each do |ref| %>
+              <tr>
+                <td><strong><%= ref.referred_friend_name %></strong></td>
+                <td><%= ref.referrer_name %> <br><small class="text-muted"><%= ref.referrer_email %></small></td>
+                <td><span class="badge rounded-pill bg-success"><%= ref.status %></span></td>
+                <td class="text-center"><%= ref.tickets || 0 %></td>
+                <td class="text-end text-success fw-bold"><%= number_to_currency(ref.amount || 0) %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">
+                <i class="fas fa-receipt fa-2x mb-3"></i><br>
+                No box office transactions found for this event.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

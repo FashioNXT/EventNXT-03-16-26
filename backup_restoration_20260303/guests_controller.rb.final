@@ -1,0 +1,14 @@
+class GuestsController < ApplicationController
+  before_action :set_event
+
+  def new
+    @guest = @event.guests.build
+    render :new, locals: { guest: @guest }
+  end
+
+  private
+
+  def set_event
+    @event = Event.find(params[:event_id])
+  end
+end

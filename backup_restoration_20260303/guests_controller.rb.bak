@@ -1,0 +1,71 @@
+class GuestsController < ApplicationController
+  before_action :set_event, except: [:book_seats, :update_commited_seats]
+  before_action :set_guest, only: [:edit, :update, :destroy, :send_email_invitation]
+
+  def new
+    @guest = @event.guests.build
+    render :new, locals: { guest: @guest }
+  end
+
+  def edit
+    render :edit, locals: { guest: @guest }
+  end
+
+  def create
+    @guest = @event.guests.build(guest_params)
+    @guest.rsvp_link = SecureRandom.hex(10) if @guest.rsvp_link.blank?
+    if @guest.save
+      redirect_to event_path(@event), notice: "Guest created."
+    else
+      render :new, locals: { guest: @guest }
+    end
+  end
+
+  def update
+    if @guest.update(guest_params)
+      redirect_to event_path(@event), notice: "Guest updated."
+    else
+      render :edit, locals: { guest: @guest }
+    end
+  end
+
+  def destroy
+    @guest.destroy
+    redirect_to event_path(@event), notice: "Guest removed."
+  end
+
+  def send_email_invitation
+    GuestMailer.invitation_email(@guest, @event).deliver_now
+    @guest.update(status: "Invited")
+    redirect_to event_path(@event), notice: "Invitation sent to #{@guest.email}"
+  end
+
+  def book_seats
+    @guest = Guest.find_by!(rsvp_link: params[:rsvp_link])
+    @event = @guest.event
+  end
+
+  def update_commited_seats
+    @guest = Guest.find_by!(rsvp_link: params[:rsvp_link])
+    if @guest.update(commited_seats: params[:guest][:commited_seats], status: "Confirmed")
+      redirect_to book_seats_path(@guest.rsvp_link), notice: "RSVP confirmed! Your seats are reserved."
+    else
+      @event = @guest.event
+      render :book_seats, alert: "Failed to update seats."
+    end
+  end
+
+  private
+
+  def set_event
+    @event = Event.find(params[:event_id])
+  end
+
+  def set_guest
+    @guest = @event.guests.find(params[:id])
+  end
+
+  def guest_params
+    params.require(:guest).permit(:first_name, :last_name, :email, :affiliation, :category, :section, :alloted_seats, :commited_seats, :status)
+  end
+end

@@ -1,0 +1,59 @@
+<div class="card mb-4 shadow-sm border-danger">
+  <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Box Office Table</h5>
+    <%= form_tag import_ticket_sales_event_path(@event), multipart: true, class: "d-flex gap-2" do %>
+      <%= file_field_tag :file, class: "form-control form-control-sm", style: "width: auto;" %>
+      <%= submit_tag "Import CSV", class: "btn btn-sm btn-light" %>
+    <% end %>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 text-center">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th><th>Email</th><th>Qty</th><th>Amount</th><th>Section</th><th>Category</th><th>Timestamp</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @event.ticket_sales.each do |sale| %>
+          <% is_referred = @event.referrals.exists?(email: sale.email.downcase) %>
+          <% ref_link = "#{request.base_url}/events/#{@event.id}?ref=#{Digest::MD5.hexdigest(sale.email.downcase)[0..7]}" %>
+          <tr>
+            <td class="text-start"><strong><%= sale.email.split('@').first %></strong></td>
+            <td><%= sale.email %></td>
+            <td><%= sale.quantity %></td>
+            <td><%= number_to_currency(sale.amount) %></td>
+            <td><%= sale.section.presence || "—" %></td>
+            <td><%= sale.category.presence || "—" %></td>
+            <td class="small text-muted"><%= sale.purchase_date.strftime("%b %d, %H:%M") if sale.purchase_date %></td>
+            <td>
+              <div class="d-flex justify-content-center gap-2">
+                <button type="button" 
+                        class="btn btn-sm <%= is_referred ? "btn-info text-white" : "btn-outline-info" %>"
+                        onclick="copyAndSave(this, '<%= @event.id %>', '<%= sale.email %>', '<%= ref_link %>')">
+                  <%= is_referred ? "Copied!" : "Referral" %>
+                </button>
+                <%= button_to "Delete", [@event, sale], method: :delete, data: { turbo: false }, form: { data: { turbo_confirm: "Are you sure?" } }, class: "btn btn-sm btn-outline-danger" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function copyAndSave(btn, eventId, email, link) {
+  // 1. Copy to clipboard immediately
+  navigator.clipboard.writeText(link).then(() => {
+    btn.innerText = 'Copied!';
+    btn.classList.add('btn-info', 'text-white');
+    
+    // 2. Send data to ledger in background
+    fetch(`/events/${eventId}/add_box_office_referral?email=${encodeURIComponent(email)}`, {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content }
+    });
+  });
+}
+</script>
